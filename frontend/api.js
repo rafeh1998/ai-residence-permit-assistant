@@ -12,3 +12,17 @@ export async function nextStep(sessionId, currentAnswers) {
 
   return response.json();
 }
+
+export async function generatePdf(sessionId, answers) {
+  const response = await fetch("/generate-pdf", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId, answers }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`generate-pdf failed with status ${response.status}`);
+  }
+
+  return response.json();
+}
