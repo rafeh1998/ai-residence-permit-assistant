@@ -8,7 +8,7 @@ From the repository root:
 
 ```bash
 pip install -r integration/requirements.txt
-uvicorn integration.app:app --reload
+uvicorn integration.main:app --reload
 ```
 
 Open <http://127.0.0.1:8000/>. The integrated app expects the sibling folders `backend/`, `frontend/`, `pdf_service/` and `spec/` from this repository.

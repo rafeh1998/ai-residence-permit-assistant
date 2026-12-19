@@ -5,7 +5,7 @@ import io
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
 
-from app import app
+from main import app
 
 client = TestClient(app)
 

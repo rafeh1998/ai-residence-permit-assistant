@@ -57,7 +57,7 @@ Node dependencies for the frontend tests need no install step (built-in `node --
 From the repository root:
 
 ```bash
-python -m uvicorn integration.app:app --reload --port 8000
+python -m uvicorn integration.main:app --reload --port 8000
 ```
 
 Then open http://127.0.0.1:8000/ in a browser.
