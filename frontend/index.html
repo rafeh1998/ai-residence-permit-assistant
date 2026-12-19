@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Residence Permit Assistant</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <h1>Residence Permit Assistant</h1>
+        <p class="subtitle">One question at a time.</p>
+      </header>
+
+      <!-- Start screen -->
+      <section id="start-screen" class="screen">
+        <p>Answer a few short questions. We will prepare your summary.</p>
+        <button id="start-button" class="primary" type="button">Start</button>
+      </section>
+
+      <!-- Question view -->
+      <section id="question-screen" class="screen hidden">
+        <p id="progress" class="progress"></p>
+        <h2 id="question-text"></h2>
+
+        <div id="text-answer" class="answer-block hidden">
+          <label for="answer-input" class="visually-hidden">Your answer</label>
+          <input id="answer-input" type="text" autocomplete="off" />
+          <button id="next-button" class="primary" type="button">Next</button>
+        </div>
+
+        <div id="boolean-answer" class="answer-block hidden">
+          <button id="yes-button" class="primary" type="button">Yes</button>
+          <button id="no-button" class="secondary" type="button">No</button>
+        </div>
+
+        <p id="error-message" class="error hidden" role="alert"></p>
+
+        <!-- Warning banner -->
+        <div id="warning-banner" class="warning hidden" role="status">
+          <strong>Check this before you continue.</strong>
+          <p id="warning-message"></p>
+        </div>
+      </section>
+
+      <!-- Summary screen -->
+      <section id="summary-screen" class="screen hidden">
+        <h2>Your summary</h2>
+        <dl id="summary-list" class="summary-list"></dl>
+
+        <div id="summary-warning" class="warning hidden" role="status">
+          <strong>Low confidence result.</strong>
+          <p id="summary-warning-message"></p>
+        </div>
+
+        <a id="download-button" class="primary button-link" href="sample.pdf" download>
+          Download PDF
+        </a>
+        <button id="reset-button" class="secondary" type="button">Start over</button>
+      </section>
+
+      <footer class="app-footer">
+        <button id="footer-reset" class="link-button" type="button">Reset session</button>
+      </footer>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
