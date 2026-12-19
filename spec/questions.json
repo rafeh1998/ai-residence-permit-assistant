@@ -1,0 +1,27 @@
+[
+  {
+    "id": "full_name",
+    "text": "What is your full name?",
+    "type": "text",
+    "required": true
+  },
+  {
+    "id": "city",
+    "text": "Which city are you applying in?",
+    "type": "text",
+    "required": true,
+    "default": "Darmstadt"
+  },
+  {
+    "id": "study_change_flag",
+    "text": "Did you change your study program?",
+    "type": "boolean",
+    "required": true
+  },
+  {
+    "id": "blocked_account_ok",
+    "text": "Is your blocked account proof ready?",
+    "type": "boolean",
+    "required": true
+  }
+]
