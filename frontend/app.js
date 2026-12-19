@@ -1,8 +1,8 @@
-import { nextStep as realNextStep } from "./api.js";
+import { nextStep as realNextStep, generatePdf } from "./api.js";
 import { mockNextStep } from "./mockApi.js";
 
-// Flip to false to talk to the real backend instead of the local mock.
-const USE_MOCK = true;
+// The integrated app serves the real backend, so mock mode is off.
+const USE_MOCK = false;
 const TOTAL_QUESTIONS = 4;
 
 const BOOLEAN_IDS = new Set(["study_change_flag", "blocked_account_ok"]);
@@ -35,6 +35,24 @@ const el = {
   downloadButton: document.getElementById("download-button"),
   resetButton: document.getElementById("reset-button"),
   footerReset: document.getElementById("footer-reset"),
+  presetClean: document.getElementById("preset-clean"),
+  presetWarning: document.getElementById("preset-warning"),
+};
+
+// Demo presets: prefill all answers and go straight to the summary.
+const PRESETS = {
+  clean: {
+    full_name: "Ada Lovelace",
+    city: "Darmstadt",
+    study_change_flag: false,
+    blocked_account_ok: true,
+  },
+  warning: {
+    full_name: "Grace Hopper",
+    city: "Darmstadt",
+    study_change_flag: true,
+    blocked_account_ok: true,
+  },
 };
 
 const state = {
@@ -117,6 +135,12 @@ async function advance() {
   try {
     const result = await client(state.sessionId, state.answers);
     if (result.is_complete) {
+      try {
+        const pdf = await generatePdf(state.sessionId, state.answers);
+        result.download_url = pdf.download_url;
+      } catch (error) {
+        showError(`Could not prepare the PDF: ${error.message}`);
+      }
       renderSummary(result);
     } else {
       renderQuestion(result);
@@ -129,6 +153,14 @@ async function advance() {
 function startSession() {
   state.sessionId = `session-${Date.now()}`;
   state.answers = {};
+  state.currentQuestion = null;
+  setWarning(el.warningBanner, el.warningMessage, null);
+  advance();
+}
+
+function runPreset(answers) {
+  state.sessionId = `session-${Date.now()}`;
+  state.answers = { ...answers };
   state.currentQuestion = null;
   setWarning(el.warningBanner, el.warningMessage, null);
   advance();
@@ -154,6 +186,8 @@ function answerWith(value) {
 el.startButton.addEventListener("click", startSession);
 el.resetButton.addEventListener("click", resetSession);
 el.footerReset.addEventListener("click", resetSession);
+el.presetClean.addEventListener("click", () => runPreset(PRESETS.clean));
+el.presetWarning.addEventListener("click", () => runPreset(PRESETS.warning));
 
 el.nextButton.addEventListener("click", () => {
   const value = el.answerInput.value.trim();
