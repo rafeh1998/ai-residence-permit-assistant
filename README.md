@@ -35,12 +35,16 @@ The whole flow uses these four JSON keys:
 
 ## Install from scratch
 
-From the repository root:
+From the repository root (using a virtual environment is recommended so editors discover the interpreter):
 
 ```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r integration/requirements.txt
 ```
+
+In VS Code, run **Python: Select Interpreter** and choose the `.venv` interpreter (or your global Python). The repo does not hardcode an interpreter path; `pytest` is discovered through the selected interpreter.
 
 `integration/requirements.txt` pulls in everything the app needs at runtime (FastAPI, uvicorn, pypdf, reportlab, etc.). The per-module requirement files exist if you want to work or test a module in isolation:
 

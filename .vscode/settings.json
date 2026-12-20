@@ -1,5 +1,4 @@
 {
-  "python.defaultInterpreterPath": "E:\\Python\\Python312\\python.exe",
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
   "python.testing.pytestArgs": ["backend", "pdf_service", "spec", "integration"],
