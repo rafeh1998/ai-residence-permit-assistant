@@ -16,16 +16,29 @@ integration/  Single FastAPI app wiring UI + step engine + PDF (the runnable app
 
 ## Shared data contract
 
-The whole flow uses these four JSON keys:
+The whole flow uses these four JSON keys, the only contract between questions, answers and the PDF field map:
 
-| Key | Meaning | Warning trigger |
-|-----|---------|-----------------|
-| `full_name` | Student full name | - |
-| `city` | Applying city (default `Darmstadt`) | - |
-| `study_change_flag` | Changed study program? | `true` |
-| `blocked_account_ok` | Blocked account proof ready? | `false` |
+| Key | Meaning | PDF field | Warning trigger |
+|-----|---------|-----------|-----------------|
+| `full_name` | Student full name | `Antragsteller_Name` | - |
+| `city` | Applying city (default `Darmstadt`) | `Auslaenderbehoerde_Ort` | - |
+| `study_change_flag` | Changed study program? | `null` (internal flag) | `true` |
+| `blocked_account_ok` | Blocked account proof ready? | `Finanzierung_Vorhanden` | `false` |
+
+Question order is fixed: `full_name`, `city`, `study_change_flag`, `blocked_account_ok`.
 
 `confidence_warning` is `true` when `study_change_flag == true` OR `blocked_account_ok == false`. The warning never stops the flow.
+
+## Spec files
+
+- `questions.json` — ordered 4 questions (`id`, `text`, `type`, `required`, optional `default`).
+- `field_map.json` — question id to Darmstadt PDF field name; `study_change_flag` maps to `null`.
+- `warning_copy.md` — dummy warning text and rules.
+- `test_clean.json` — fake answers, clean path (no warning).
+- `test_warning.json` — fake answers, warning path.
+- `tests/test_spec.py` — validation tests (pytest).
+
+All sample data uses fake names only. No real PII.
 
 ## Prerequisites
 
@@ -41,18 +54,12 @@ From the repository root (using a virtual environment is recommended so editors 
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r integration/requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 In VS Code, run **Python: Select Interpreter** and choose the `.venv` interpreter (or your global Python). The repo does not hardcode an interpreter path; `pytest` is discovered through the selected interpreter.
 
-`integration/requirements.txt` pulls in everything the app needs at runtime (FastAPI, uvicorn, pypdf, reportlab, etc.). The per-module requirement files exist if you want to work or test a module in isolation:
-
-```bash
-python -m pip install -r backend/requirements.txt
-python -m pip install -r pdf_service/requirements.txt
-python -m pip install -r spec/requirements.txt
-```
+The root `requirements.txt` pulls in everything the app and all module tests need (FastAPI, uvicorn, pypdf, reportlab, pytest, etc.).
 
 Node dependencies for the frontend tests need no install step (built-in `node --test`).
 
@@ -64,7 +71,7 @@ From the repository root:
 python -m uvicorn integration.main:app --reload --port 8000
 ```
 
-Then open http://127.0.0.1:8000/ in a browser.
+Then open http://127.0.0.1:8000/ in a browser. The integrated app expects the sibling folders `backend/`, `frontend/`, `pdf_service/` and `spec/` from this repository.
 
 - `GET /` — guided Q&A UI
 - `GET /health` — `{"status":"ok"}`
@@ -72,16 +79,16 @@ Then open http://127.0.0.1:8000/ in a browser.
 - `POST /generate-pdf` — generate a filled PDF, returns `download_url`
 - `GET /downloads/<file>` — download a generated PDF
 
-Generated PDFs are written to `integration/generated/` (gitignored).
+Generated PDFs are written to `integration/generated/` as `<session>_<n>.pdf` (gitignored) and served at `/downloads/<filename>`. The placeholder template is created at `integration/templates/darmstadt.pdf` on first PDF request.
 
 ## Demo
 
 On the start screen use the presets:
 
-- **Clean Student** — no warning; flow completes normally.
-- **Program Change Warning** — `study_change_flag = true`; amber warning banner shows and the flow continues.
+- **Clean Student** — Ada Lovelace, Darmstadt, no program change, blocked account ready; no warning, flow completes normally with a filled PDF.
+- **Program Change Warning** — Grace Hopper, Darmstadt, program changed (`study_change_flag = true`); amber warning banner shows and the flow continues with a filled PDF.
 
-A **session reset** button clears all answers. No student data is kept after the session.
+`Reset session` (footer) and `Start over` (summary) buttons clear all answers and return to the start screen. No student data is kept after the session.
 
 ## Run the tests
 
