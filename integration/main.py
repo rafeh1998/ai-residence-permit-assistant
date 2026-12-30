@@ -25,9 +25,9 @@ for path in (REPO_ROOT, BACKEND_DIR, REPO_ROOT):
 from step_engine import next_step  # noqa: E402
 from pdf_service.fill_pdf import fill_pdf, make_template  # noqa: E402
 
-TEMPLATE_PATH = INTEGRATION_DIR / "templates" / "darmstadt.pdf"
+TEMPLATE_PATH = INTEGRATION_DIR / "templates" / "placeholder.pdf"
 GENERATED_DIR = INTEGRATION_DIR / "generated"
-FIELD_MAP_PATH = REPO_ROOT / "spec" / "field_map.json"
+FIELD_MAP_PATH = REPO_ROOT / "spec" / "field_maps" / "darmstadt.json"
 FRONTEND_DIR = REPO_ROOT / "frontend"
 
 app = FastAPI(title="AI Residence Permit Assistant (Integrated)")
