@@ -56,18 +56,38 @@ def _serialize(value: Any) -> str:
     return str(value)
 
 
+def _resolve_values(
+    answers: dict[str, Any],
+    field_map: dict[str, Any],
+) -> dict[str, str]:
+    values: dict[str, str] = {}
+    for key, target in field_map.items():
+        if key not in answers or not target:
+            continue
+        if isinstance(target, dict):
+            pdf_field = target.get("field")
+            if not pdf_field:
+                continue
+            value = answers[key]
+            states = target.get("states")
+            if states:
+                state_key = str(value).lower() if isinstance(value, bool) else str(value)
+                value = states.get(state_key, value)
+        else:
+            pdf_field = target
+            value = answers[key]
+        values[pdf_field] = _serialize(value)
+    return values
+
+
 def fill_pdf(
     answers: dict[str, Any],
-    field_map: dict[str, str],
+    field_map: dict[str, Any],
     template_path: str,
     out_path: str,
 ) -> str:
     """Write answers into the template's form fields and save to out_path."""
-    values = {
-        pdf_field: _serialize(answers[key])
-        for key, pdf_field in field_map.items()
-        if key in answers
-    }
+    values = _resolve_values(answers, field_map)
 
     writer = PdfWriter(clone_from=PdfReader(template_path))
     # auto_regenerate builds appearance streams so filled values are visible in any viewer.

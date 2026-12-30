@@ -1,0 +1,494 @@
+{
+  "full_name": {
+    "field": "Antragsteller_Name",
+    "kind": "text"
+  },
+  "city": {
+    "field": "Auslaenderbehoerde_Ort",
+    "kind": "text"
+  },
+  "blocked_account_ok": {
+    "field": "Finanzierung_Vorhanden",
+    "kind": "text"
+  },
+  "study_change_flag": null,
+  "family_name": {
+    "field": "antragsteller.familienname",
+    "kind": "text"
+  },
+  "first_name": {
+    "field": "antragsteller.vorname",
+    "kind": "text"
+  },
+  "birth_name": {
+    "field": "antragsteller.geburtsname",
+    "kind": "text"
+  },
+  "birth_date": {
+    "field": "antragsteller.geburtsdatum",
+    "kind": "text"
+  },
+  "birth_place": {
+    "field": "antragsteller.geburtsort",
+    "kind": "text"
+  },
+  "gender": {
+    "field": "antragsteller.geschlecht",
+    "kind": "radio",
+    "states": {
+      "maennlich": "maennlich",
+      "weiblich": "weiblich"
+    }
+  },
+  "marital_status": {
+    "field": "antragsteller.familienstand",
+    "kind": "radio",
+    "states": {
+      "ledig": "ledig",
+      "verheiratet": "verheiratet",
+      "getrennt_lebend": "getrennt lebend",
+      "geschieden": "geschieden",
+      "verwitwet": "verwitwet",
+      "verpartnert": "verpartnert"
+    }
+  },
+  "nationality": {
+    "field": "antragsteller.staatsangehoerigkeit_jetzige",
+    "kind": "text"
+  },
+  "passport_number": {
+    "field": "ausweispapier.seriennummer",
+    "kind": "text"
+  },
+  "passport_issuing_state": {
+    "field": "ausweispapier.ausstellender_staat",
+    "kind": "text"
+  },
+  "passport_issue_date": {
+    "field": "ausweispapier.ausstellungsdatum",
+    "kind": "text"
+  },
+  "passport_valid_until": {
+    "field": "ausweispapier.gueltigkeitsdauer",
+    "kind": "text"
+  },
+  "street_address": {
+    "field": "gegenwaertige_anschrift_strasse_hausnummer",
+    "kind": "text"
+  },
+  "postal_city": {
+    "field": "gegenwaertige_anschrift_plz_ort",
+    "kind": "text"
+  },
+  "email": {
+    "field": "kontakt_email",
+    "kind": "text"
+  },
+  "study_programs": {
+    "kind": "text_list",
+    "max_items": 3,
+    "index_base": 1,
+    "pattern": "aufnahme_studium_fachrichtung{i}"
+  },
+  "universities": {
+    "kind": "text_list",
+    "max_items": 5,
+    "index_base": 1,
+    "pattern": "name_anschrift_arbeitgebers_bezeichnung_ausbildungsstaette{i}"
+  },
+  "purpose_of_stay": {
+    "kind": "choice_checkboxes",
+    "state": "ja",
+    "fields": {
+      "study": "zweck_aufenthalt_ausbildung",
+      "former_german": "zweck_aufenthalt_ehem_deutscher",
+      "employment": "zweck_aufenthalt_erwerbstaetigkeit",
+      "family": "zweck_aufenthalt_familiaere_gruende",
+      "international_law": "zweck_aufenthalt_gemaess",
+      "political": "zweck_aufenthalt_politische_gruende",
+      "return": "zweck_aufenthalt_wiederkehr"
+    }
+  },
+  "purpose_other_text": {
+    "field": "zweck_aufenthalt_text",
+    "kind": "text"
+  },
+  "requested_permit_days": {
+    "field": "beantrage_aufenthaltserlaubnis_verlaengerung_tage",
+    "kind": "text"
+  },
+  "requested_permit_months": {
+    "field": "beantrage_aufenthaltserlaubnis_verlaengerung_monate",
+    "kind": "text"
+  },
+  "requested_permit_years": {
+    "field": "beantrage_aufenthaltserlaubnis_verlaengerung_jahre",
+    "kind": "text"
+  },
+  "health_insurance_germany": {
+    "field": "krankenversicherunsschutz_deutschland",
+    "kind": "radio",
+    "states": {
+      "true": "ja",
+      "false": "nein"
+    }
+  },
+  "health_insurers": {
+    "kind": "text_list",
+    "max_items": 3,
+    "index_base": 1,
+    "pattern": "krankenversicherunsschutz_deutschland_durch{i}"
+  },
+  "livelihood_source": {
+    "field": "lebensunterhalt_gesichert_durch",
+    "kind": "text"
+  },
+  "monthly_income": {
+    "field": "lebensunterhalt_gesichert_hoehe_einkuenfte",
+    "kind": "text"
+  },
+  "receives_benefits": {
+    "field": "sozialleistungen",
+    "kind": "radio",
+    "states": {
+      "true": "ja",
+      "false": "nein"
+    }
+  },
+  "documents_ready": {
+    "kind": "multichoice",
+    "state": "ja",
+    "fields": {
+      "passport": "vorzulegende_unterlagen_ausweispapier",
+      "enrolment_certificate": "vorzulegende_unterlagen_immatrikulationsbescheinigung",
+      "health_insurance_proof": "vorzulegende_unterlagen_krankenversicherungsnachweis",
+      "rental_contract": "vorzulegende_unterlagen_mietvertrag",
+      "income_proof": "vorzulegende_unterlagen_einkommensnachweis",
+      "maintenance_proof": "vorzulegende_unterlagen_nachweis_unterhaltsleistungen",
+      "guarantee_declaration": "vorzulegende_unterlagen_verpflichtungserklaerung_Buergschaft",
+      "employment_contract": "vorzulegende_unterlagen_arbeitsvertrag",
+      "medical_examination": "vorzulegende_unterlagen_aerztliche_untersuchung",
+      "school_certificate": "vorzulegende_unterlagen_schulbescheinigung",
+      "certificate_of_conduct": "vorzulegende_unterlagen_fuehrungszeugnis"
+    }
+  },
+  "eye_color": {
+    "field": "antragsteller.augenfarbe",
+    "kind": "text"
+  },
+  "height_cm": {
+    "field": "antragsteller.groesse",
+    "kind": "text"
+  },
+  "former_nationality": {
+    "field": "antragsteller.staatsangehoerigkeit_fruehere",
+    "kind": "text"
+  },
+  "residence_since_birth": {
+    "field": "aufenthalt_seit_geburt",
+    "kind": "checkbox",
+    "state": "ja"
+  },
+  "entered_with_visa": {
+    "field": "einreise__visum_auslandsvertretung",
+    "kind": "checkbox",
+    "state": "ja"
+  },
+  "entry_date": {
+    "field": "einreise_datum_wann",
+    "kind": "text"
+  },
+  "residence_since_date": {
+    "field": "seit_datum",
+    "kind": "text"
+  },
+  "existing_permit_authority": {
+    "field": "vorhandene_aufenthaltserlaubnis_ausstellende_behoerde",
+    "kind": "text"
+  },
+  "existing_permit_issue_date": {
+    "field": "vorhandene_aufenthaltserlaubnis_ausstellungsdatum",
+    "kind": "text"
+  },
+  "mother_family_name": {
+    "field": "familienname_mutter_seite2",
+    "kind": "text"
+  },
+  "mother_first_name": {
+    "field": "vorname_mutter_seite2",
+    "kind": "text"
+  },
+  "mother_birth_name": {
+    "field": "geburtsname_mutter_seite2",
+    "kind": "text"
+  },
+  "father_family_name": {
+    "field": "familienname_vater_seite2",
+    "kind": "text"
+  },
+  "father_first_name": {
+    "field": "vorname_vater_seite2",
+    "kind": "text"
+  },
+  "father_birth_name": {
+    "field": "geburtsname_vater_seite2",
+    "kind": "text"
+  },
+  "children": {
+    "kind": "record_list",
+    "max_items": 7,
+    "index_base": 0,
+    "item_fields": {
+      "family_name": {
+        "pattern": "kind.${i}.familienname",
+        "kind": "text"
+      },
+      "first_name": {
+        "pattern": "kind.${i}.vorname",
+        "kind": "text"
+      },
+      "birth_date": {
+        "pattern": "kind.${i}.geburtsdatum",
+        "kind": "text"
+      },
+      "gender": {
+        "pattern": "kind.${i}.geschlecht",
+        "kind": "radio",
+        "states": {
+          "maennlich": "maennlich",
+          "weiblich": "weiblich"
+        }
+      },
+      "nationality": {
+        "pattern": "kind.${i}.staatsangehoerigkeit",
+        "kind": "text"
+      },
+      "residence": {
+        "pattern": "kind.${i}.wohnort",
+        "kind": "text"
+      }
+    }
+  },
+  "partner_family_name": {
+    "field": "partner.familienname",
+    "kind": "text"
+  },
+  "partner_first_name": {
+    "field": "partner.vorname",
+    "kind": "text"
+  },
+  "partner_birth_name": {
+    "field": "partner.geburtsname",
+    "kind": "text"
+  },
+  "partner_birth_date": {
+    "field": "partner.geburtsdatum",
+    "kind": "text"
+  },
+  "partner_birth_place": {
+    "field": "partner.geburtsort",
+    "kind": "text"
+  },
+  "partner_nationality": {
+    "field": "partner.staatsangehoerigkeit_jetzige",
+    "kind": "text"
+  },
+  "partner_former_nationality": {
+    "field": "partner.staatsangehoerigkeit_fruehere",
+    "kind": "text"
+  },
+  "partner_last_residence_country": {
+    "field": "partner.letzter_wohnort_herkunftsland",
+    "kind": "text"
+  },
+  "partner_last_residence_kept": {
+    "field": "partner.letzter_wohnort_beibehalten",
+    "kind": "radio",
+    "states": {
+      "true": "ja",
+      "false": "nein"
+    }
+  },
+  "benefit_types": {
+    "kind": "text_list",
+    "max_items": 3,
+    "index_base": 1,
+    "pattern": "art_leistung{i}"
+  },
+  "passport_registered_with": {
+    "field": "ausweispapier.eingetragen",
+    "kind": "radio",
+    "states": {
+      "vater": "vater",
+      "mutter": "mutter"
+    }
+  },
+  "passport_document_type": {
+    "field": "ausweispapier.genaue_bezeichnung",
+    "kind": "text"
+  },
+  "family_members_joining": {
+    "field": "familienangehoerige_nachkommen",
+    "kind": "radio",
+    "states": {
+      "true": "ja",
+      "false": "nein"
+    }
+  },
+  "joining_family_members": {
+    "kind": "text_list",
+    "max_items": 2,
+    "index_base": 1,
+    "pattern": "familienangehoerige_nachkommen_wer{i}"
+  },
+  "has_previous_addresses": {
+    "field": "fruehere_anschriften",
+    "kind": "radio",
+    "states": {
+      "true": "ja",
+      "false": "nein"
+    }
+  },
+  "previous_addresses": {
+    "kind": "record_list",
+    "max_items": 3,
+    "index_base": 1,
+    "item_fields": {
+      "city": {
+        "pattern": "fruehere.${i}.anschriften_in",
+        "kind": "text"
+      },
+      "from": {
+        "pattern": "fruehere.${i}.anschriften_von",
+        "kind": "text"
+      },
+      "to": {
+        "pattern": "fruehere.${i}.anschriften_bis",
+        "kind": "text"
+      }
+    }
+  },
+  "return_authorization_valid_until": {
+    "field": "rueckkehrberechtigung.gueltig_bis",
+    "kind": "text"
+  },
+  "return_authorization_country": {
+    "field": "rueckkehrberechtigung.nach",
+    "kind": "text"
+  },
+  "benefits_recipient_name": {
+    "field": "sozialleistungen_name",
+    "kind": "text"
+  },
+  "intended_address": {
+    "field": "vorgesehener_aufenthaltsort.anschrift",
+    "kind": "text"
+  },
+  "intended_address_moved_on": {
+    "field": "vorgesehener_aufenthaltsort.zugezogen_am",
+    "kind": "text"
+  },
+  "intended_address_moved_from": {
+    "field": "vorgesehener_aufenthaltsort.zugezogen_von",
+    "kind": "text"
+  },
+  "integration_efforts": {
+    "field": "beabsichtigte_eingliederungsbestrebungen",
+    "kind": "text"
+  },
+  "german_language_skills": {
+    "field": "deutsche_sprachkenntnisse",
+    "kind": "radio",
+    "states": {
+      "true": "ja",
+      "false": "nein"
+    }
+  },
+  "german_learned_through_1": {
+    "field": "deutsche_sprachkenntnisse_erworben_durch1",
+    "kind": "text"
+  },
+  "german_learned_through_2": {
+    "field": "deutsche_sprachkenntnisse_erworben_durch2",
+    "kind": "text"
+  },
+  "intended_employment": {
+    "field": "erwerbstaetigkeit_beabsichtigte",
+    "kind": "text"
+  },
+  "vocational_training": {
+    "field": "erwerbstaetigkeit_berufsausbildung",
+    "kind": "text"
+  },
+  "criminal_record": {
+    "field": "vorstrafen",
+    "kind": "radio",
+    "states": {
+      "true": "ja",
+      "false": "nein"
+    }
+  },
+  "criminal_record_location": {
+    "kind": "choice_checkboxes",
+    "state": "ja",
+    "fields": {
+      "abroad": "vorstrafen_ausland",
+      "germany": "vorstrafen_deutschland"
+    }
+  },
+  "criminal_record_details": {
+    "kind": "text_list",
+    "max_items": 4,
+    "index_base": 1,
+    "pattern": "vorstrafen_grund_art_hoehe{i}"
+  },
+  "housing_type": {
+    "kind": "choice_checkboxes",
+    "state": "ja",
+    "fields": {
+      "dwelling": "wohnungsunterbringung_mit",
+      "shared_accommodation": "wohnungsunterbringung_sammelunterkunft"
+    }
+  },
+  "housing_size_sqm": {
+    "field": "wohnungsunterbringung_mit_groesse",
+    "kind": "text"
+  },
+  "expulsion_or_entry_refusals": {
+    "kind": "text_list",
+    "max_items": 9,
+    "index_base": 1,
+    "pattern": "ausweisung_einreise_verweigert{i}"
+  },
+  "not_leader_of_organization": {
+    "field": "erklaere_niemals_leiter",
+    "kind": "checkbox",
+    "state": "ja"
+  },
+  "not_member_of_organization": {
+    "field": "erklaere_niemals_vereinigung",
+    "kind": "checkbox",
+    "state": "ja"
+  },
+  "criminal_investigations": {
+    "kind": "text_list",
+    "max_items": 2,
+    "index_base": 1,
+    "pattern": "laufende_ermittlungsverfahren{i}"
+  },
+  "passport_receipt_description_serial": {
+    "field": "empfangsbestaetigung_bezeichnung_seriennummer",
+    "kind": "text"
+  },
+  "passport_received_with_permit": {
+    "field": "mit_aufenthaltserlaubnis",
+    "kind": "checkbox",
+    "state": "zurueckerhalten"
+  },
+  "other_documents": {
+    "kind": "text_list",
+    "max_items": 5,
+    "index_base": 1,
+    "pattern": "vorzulegende_unterlagen_text{i}"
+  }
+}

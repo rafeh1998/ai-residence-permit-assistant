@@ -23,5 +23,868 @@
     "text": "Is your blocked account proof ready?",
     "type": "boolean",
     "required": true
+  },
+  {
+    "id": "family_name",
+    "text": "What is your family name?",
+    "type": "text",
+    "required": true
+  },
+  {
+    "id": "first_name",
+    "text": "What is your first name?",
+    "type": "text",
+    "required": true
+  },
+  {
+    "id": "birth_name",
+    "text": "What is your birth name, if different?",
+    "type": "text",
+    "required": false
+  },
+  {
+    "id": "birth_date",
+    "text": "What is your date of birth?",
+    "type": "date",
+    "required": true
+  },
+  {
+    "id": "birth_place",
+    "text": "What is your place of birth?",
+    "type": "text",
+    "required": true
+  },
+  {
+    "id": "gender",
+    "text": "What is your gender?",
+    "type": "choice",
+    "required": true,
+    "choices": [
+      {
+        "value": "maennlich",
+        "label": "Male"
+      },
+      {
+        "value": "weiblich",
+        "label": "Female"
+      }
+    ]
+  },
+  {
+    "id": "marital_status",
+    "text": "What is your marital status?",
+    "type": "choice",
+    "required": false,
+    "choices": [
+      {
+        "value": "ledig",
+        "label": "Single"
+      },
+      {
+        "value": "verheiratet",
+        "label": "Married"
+      },
+      {
+        "value": "getrennt_lebend",
+        "label": "Separated"
+      },
+      {
+        "value": "geschieden",
+        "label": "Divorced"
+      },
+      {
+        "value": "verwitwet",
+        "label": "Widowed"
+      },
+      {
+        "value": "verpartnert",
+        "label": "Civil partner"
+      }
+    ]
+  },
+  {
+    "id": "nationality",
+    "text": "What is your nationality?",
+    "type": "text",
+    "required": true
+  },
+  {
+    "id": "passport_details",
+    "title": "Passport details",
+    "questions": [
+      {
+        "id": "passport_number",
+        "text": "What is your passport number?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "passport_issuing_state",
+        "text": "What state issued your passport?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "passport_issue_date",
+        "text": "What is your passport issue date?",
+        "type": "date",
+        "required": false
+      },
+      {
+        "id": "passport_valid_until",
+        "text": "What is your passport expiration date?",
+        "type": "date",
+        "required": true
+      },
+      {
+        "id": "passport_registered_with",
+        "text": "Which parent's passport are you registered in?",
+        "type": "choice",
+        "required": false,
+        "choices": [
+          {
+            "value": "vater",
+            "label": "Father"
+          },
+          {
+            "value": "mutter",
+            "label": "Mother"
+          }
+        ]
+      },
+      {
+        "id": "passport_document_type",
+        "text": "What type of passport or travel document do you hold?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "passport_receipt_description_serial",
+        "text": "What is the serial number of your identity paper?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "passport_received_with_permit",
+        "text": "Did you receive your passport back with your residence permit?",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "street_address",
+    "text": "What is your current street and house number?",
+    "type": "text",
+    "required": true
+  },
+  {
+    "id": "postal_city",
+    "text": "What is your current postal code and city?",
+    "type": "text",
+    "required": true
+  },
+  {
+    "id": "email",
+    "text": "What is your email address?",
+    "type": "text",
+    "required": true
+  },
+  {
+    "id": "purpose_details",
+    "title": "Purpose of stay",
+    "questions": [
+      {
+        "id": "purpose_of_stay",
+        "text": "What is the purpose of your residence permit?",
+        "type": "choice",
+        "required": true,
+        "default": "study",
+        "choices": [
+          {
+            "value": "study",
+            "label": "Study / education"
+          },
+          {
+            "value": "former_german",
+            "label": "Former German citizen"
+          },
+          {
+            "value": "employment",
+            "label": "Employment"
+          },
+          {
+            "value": "family",
+            "label": "Family reasons"
+          },
+          {
+            "value": "international_law",
+            "label": "Special legal provision (e.g. § 7 (1) clause 3 AufenthG)"
+          },
+          {
+            "value": "political",
+            "label": "Humanitarian, political, or international law grounds"
+          },
+          {
+            "value": "return",
+            "label": "Return"
+          },
+          {
+            "value": "other",
+            "label": "Other"
+          }
+        ]
+      },
+      {
+        "id": "purpose_other_text",
+        "text": "What is your other purpose of stay?",
+        "type": "text",
+        "required": false,
+        "show_if": {
+          "question": "purpose_of_stay",
+          "equals": "other"
+        }
+      }
+    ]
+  },
+  {
+    "id": "study_details",
+    "title": "Study details",
+    "show_if": {
+      "question": "purpose_of_stay",
+      "equals": "study"
+    },
+    "questions": [
+      {
+        "id": "study_programs",
+        "text": "What study programs are you enrolled in or applying for?",
+        "type": "text_list",
+        "required": true,
+        "max_items": 3,
+        "min_items": 1
+      },
+      {
+        "id": "universities",
+        "text": "What are the names and addresses of your universities?",
+        "type": "text_list",
+        "required": true,
+        "max_items": 5,
+        "min_items": 1
+      }
+    ]
+  },
+  {
+    "id": "requested_permit_duration",
+    "title": "Requested permit duration",
+    "questions": [
+      {
+        "id": "requested_permit_days",
+        "text": "For how many days do you request the residence permit?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "requested_permit_months",
+        "text": "For how many months do you request the residence permit?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "requested_permit_years",
+        "text": "For how many years do you request the residence permit?",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "health_insurance_germany",
+    "text": "Do you have German health insurance?",
+    "type": "boolean",
+    "required": true
+  },
+  {
+    "id": "health_insurers",
+    "text": "What German health insurers are you with?",
+    "type": "text_list",
+    "required": false,
+    "max_items": 3,
+    "show_if": {
+      "question": "health_insurance_germany",
+      "equals": true
+    }
+  },
+  {
+    "id": "livelihood_details",
+    "title": "Livelihood details",
+    "show_if": {
+      "question": "blocked_account_ok",
+      "equals": true
+    },
+    "questions": [
+      {
+        "id": "livelihood_source",
+        "text": "How is your livelihood secured?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "monthly_income",
+        "text": "What is your monthly income or available amount in EUR?",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "receives_benefits",
+    "text": "Do you receive social benefits?",
+    "type": "boolean",
+    "required": false
+  },
+  {
+    "id": "documents_ready",
+    "text": "What required documents do you already have?",
+    "type": "multichoice",
+    "required": false,
+    "choices": [
+      {
+        "value": "passport",
+        "label": "Valid passport"
+      },
+      {
+        "value": "enrolment_certificate",
+        "label": "Enrolment certificate"
+      },
+      {
+        "value": "health_insurance_proof",
+        "label": "Health insurance proof"
+      },
+      {
+        "value": "rental_contract",
+        "label": "Rental contract"
+      },
+      {
+        "value": "income_proof",
+        "label": "Income proof"
+      },
+      {
+        "value": "maintenance_proof",
+        "label": "Proof of maintenance payments"
+      },
+      {
+        "value": "guarantee_declaration",
+        "label": "Declaration of commitment / guarantee"
+      },
+      {
+        "value": "employment_contract",
+        "label": "Employment contract / business plan"
+      },
+      {
+        "value": "medical_examination",
+        "label": "Medical examination request"
+      },
+      {
+        "value": "school_certificate",
+        "label": "School certificate"
+      },
+      {
+        "value": "certificate_of_conduct",
+        "label": "Certificate of conduct"
+      }
+    ]
+  },
+  {
+    "id": "eye_color",
+    "text": "What is your eye color?",
+    "type": "text",
+    "required": false
+  },
+  {
+    "id": "height_cm",
+    "text": "What is your height in cm?",
+    "type": "text",
+    "required": false
+  },
+  {
+    "id": "former_nationality",
+    "text": "What was your former nationality, if any?",
+    "type": "text",
+    "required": false
+  },
+  {
+    "id": "residence_since_birth",
+    "text": "Have you lived in Germany since birth?",
+    "type": "boolean",
+    "required": false
+  },
+  {
+    "id": "entered_with_visa",
+    "text": "Did you enter Germany with a visa?",
+    "type": "boolean",
+    "required": false
+  },
+  {
+    "id": "entry_date",
+    "text": "What was your entry date to Germany?",
+    "type": "date",
+    "required": false
+  },
+  {
+    "id": "residence_since_date",
+    "text": "Since when have you lived in Germany?",
+    "type": "date",
+    "required": false,
+    "show_if": {
+      "question": "residence_since_birth",
+      "equals": false
+    }
+  },
+  {
+    "id": "existing_permit_authority",
+    "text": "What authority issued your current residence permit? (e.g. Ausländerbehörde Darmstadt, Stadt Frankfurt)",
+    "type": "text",
+    "required": false
+  },
+  {
+    "id": "existing_permit_issue_date",
+    "text": "What is the issue date of your current residence permit?",
+    "type": "date",
+    "required": false
+  },
+  {
+    "id": "mother_details",
+    "title": "Mother details",
+    "questions": [
+      {
+        "id": "mother_family_name",
+        "text": "What is your mother's family name?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "mother_first_name",
+        "text": "What is your mother's first name?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "mother_birth_name",
+        "text": "What is your mother's birth name, if different?",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "father_details",
+    "title": "Father details",
+    "questions": [
+      {
+        "id": "father_family_name",
+        "text": "What is your father's family name?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "father_first_name",
+        "text": "What is your father's first name?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "father_birth_name",
+        "text": "What is your father's birth name, if different?",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "children",
+    "text": "List your children.",
+    "type": "record_list",
+    "required": false,
+    "max_items": 7,
+    "item_fields": {
+      "family_name": {
+        "text": "Family name",
+        "type": "text",
+        "required": false
+      },
+      "first_name": {
+        "text": "First name",
+        "type": "text",
+        "required": false
+      },
+      "birth_date": {
+        "text": "Date of birth",
+        "type": "date",
+        "required": false
+      },
+      "gender": {
+        "text": "Gender",
+        "type": "choice",
+        "required": false,
+        "choices": [
+          {
+            "value": "maennlich",
+            "label": "Male"
+          },
+          {
+            "value": "weiblich",
+            "label": "Female"
+          }
+        ]
+      },
+      "nationality": {
+        "text": "Nationality",
+        "type": "text",
+        "required": false
+      },
+      "residence": {
+        "text": "Place of residence",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  {
+    "id": "partner_details",
+    "title": "Partner details",
+    "show_if": {
+      "question": "marital_status",
+      "in": [
+        "verheiratet",
+        "getrennt_lebend",
+        "verpartnert"
+      ]
+    },
+    "questions": [
+      {
+        "id": "partner_family_name",
+        "text": "What is your partner's family name?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "partner_first_name",
+        "text": "What is your partner's first name?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "partner_birth_name",
+        "text": "What is your partner's birth name, if different?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "partner_birth_date",
+        "text": "What is your partner's date of birth?",
+        "type": "date",
+        "required": false
+      },
+      {
+        "id": "partner_birth_place",
+        "text": "What is your partner's place of birth?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "partner_nationality",
+        "text": "What is your partner's nationality?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "partner_former_nationality",
+        "text": "What was your partner's former nationality, if any?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "partner_last_residence_country",
+        "text": "What is your partner's last country of residence?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "partner_last_residence_kept",
+        "text": "Is your partner keeping their last residence abroad?",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "benefit_details",
+    "title": "Benefit details",
+    "show_if": {
+      "question": "receives_benefits",
+      "equals": true
+    },
+    "questions": [
+      {
+        "id": "benefit_types",
+        "text": "What types of social benefits are received?",
+        "type": "text_list",
+        "required": false,
+        "max_items": 3
+      },
+      {
+        "id": "benefits_recipient_name",
+        "text": "Who receives the social benefits?",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "family_members_joining",
+    "text": "Are any family members joining you?",
+    "type": "boolean",
+    "required": false
+  },
+  {
+    "id": "joining_family_members",
+    "text": "Which family members are joining or following?",
+    "type": "text_list",
+    "required": false,
+    "max_items": 2,
+    "show_if": {
+      "question": "family_members_joining",
+      "equals": true
+    }
+  },
+  {
+    "id": "has_previous_addresses",
+    "text": "Have you lived at previous addresses in Germany?",
+    "type": "boolean",
+    "required": false
+  },
+  {
+    "id": "previous_addresses",
+    "text": "List your previous addresses.",
+    "type": "record_list",
+    "required": false,
+    "max_items": 3,
+    "item_fields": {
+      "city": {
+        "text": "City",
+        "type": "text",
+        "required": false
+      },
+      "from": {
+        "text": "From",
+        "type": "date",
+        "required": false
+      },
+      "to": {
+        "text": "To",
+        "type": "date",
+        "required": false
+      }
+    },
+    "show_if": {
+      "question": "has_previous_addresses",
+      "equals": true
+    }
+  },
+  {
+    "id": "return_authorization_valid_until",
+    "text": "When does your return authorization expire?",
+    "type": "date",
+    "required": false
+  },
+  {
+    "id": "return_authorization_country",
+    "text": "Which country can you return to with your return authorization?",
+    "type": "text",
+    "required": false
+  },
+  {
+    "id": "intended_address_details",
+    "title": "Intended address details",
+    "questions": [
+      {
+        "id": "intended_address",
+        "text": "What is your intended address in Germany?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "intended_address_moved_on",
+        "text": "What date did you move to your intended address?",
+        "type": "date",
+        "required": false
+      },
+      {
+        "id": "intended_address_moved_from",
+        "text": "Where did you move from?",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "integration_efforts",
+    "text": "What integration efforts do you plan (e.g. courses)?",
+    "type": "text",
+    "required": false
+  },
+  {
+    "id": "german_language_skills",
+    "text": "Do you speak German?",
+    "type": "boolean",
+    "required": false
+  },
+  {
+    "id": "german_language_details",
+    "title": "German language details",
+    "show_if": {
+      "question": "german_language_skills",
+      "equals": true
+    },
+    "questions": [
+      {
+        "id": "german_learned_through_1",
+        "text": "How did you learn German? (1)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "german_learned_through_2",
+        "text": "How did you learn German? (2)",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "employment_details",
+    "title": "Employment details",
+    "show_if": {
+      "question": "purpose_of_stay",
+      "equals": "employment"
+    },
+    "questions": [
+      {
+        "id": "intended_employment",
+        "text": "What is your intended employment?",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "vocational_training",
+        "text": "What vocational training are you taking, if any?",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "criminal_record",
+    "text": "Do you have any criminal convictions?",
+    "type": "boolean",
+    "required": false
+  },
+  {
+    "id": "criminal_record_section",
+    "title": "Criminal record details",
+    "show_if": {
+      "question": "criminal_record",
+      "equals": true
+    },
+    "questions": [
+      {
+        "id": "criminal_record_location",
+        "text": "Where did the criminal conviction(s) occur?",
+        "type": "choice",
+        "required": false,
+        "choices": [
+          {
+            "value": "abroad",
+            "label": "Abroad"
+          },
+          {
+            "value": "germany",
+            "label": "Germany"
+          }
+        ]
+      },
+      {
+        "id": "criminal_record_details",
+        "text": "What are the details of any criminal convictions?",
+        "type": "text_list",
+        "required": false,
+        "max_items": 4
+      }
+    ]
+  },
+  {
+    "id": "housing_details",
+    "title": "Housing details",
+    "questions": [
+      {
+        "id": "housing_type",
+        "text": "What type of accommodation will you have?",
+        "type": "choice",
+        "required": false,
+        "choices": [
+          {
+            "value": "dwelling",
+            "label": "Dwelling / apartment"
+          },
+          {
+            "value": "shared_accommodation",
+            "label": "Group / shared accommodation"
+          }
+        ]
+      },
+      {
+        "id": "housing_size_sqm",
+        "text": "What is the size of your dwelling in m²?",
+        "type": "text",
+        "required": false,
+        "show_if": {
+          "question": "housing_type",
+          "equals": "dwelling"
+        }
+      }
+    ]
+  },
+  {
+    "id": "expulsion_or_entry_refusals",
+    "text": "What are the details of any expulsion, deportation, or entry refusal?",
+    "type": "text_list",
+    "required": false,
+    "max_items": 9
+  },
+  {
+    "id": "not_leader_of_organization",
+    "text": "Do you confirm you have not used, called for, or threatened violence for political or religious goals?",
+    "type": "boolean",
+    "required": false
+  },
+  {
+    "id": "not_member_of_organization",
+    "text": "Do you confirm you have not endangered Germany's security, supported terrorism, or prepared violent subversion?",
+    "type": "boolean",
+    "required": false
+  },
+  {
+    "id": "criminal_investigations",
+    "text": "What are the details of any ongoing criminal investigations?",
+    "type": "text_list",
+    "required": false,
+    "max_items": 2
+  },
+  {
+    "id": "other_documents",
+    "text": "What other documents are being submitted?",
+    "type": "text_list",
+    "required": false,
+    "max_items": 5
   }
 ]

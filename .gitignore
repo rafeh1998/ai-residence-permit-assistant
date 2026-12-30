@@ -13,7 +13,7 @@ node_modules/
 
 # Integration runtime artifacts (generated at runtime)
 integration/generated/
-integration/templates/
+integration/templates/placeholder.pdf
 
 # Environment / secrets
 .env

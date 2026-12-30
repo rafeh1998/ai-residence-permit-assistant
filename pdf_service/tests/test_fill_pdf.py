@@ -59,6 +59,24 @@ def test_unknown_keys_are_ignored(template, tmp_path):
     assert "foo" not in field_values(str(out))
 
 
+def test_nested_field_map_entries_keep_placeholder_output(template, tmp_path):
+    out = tmp_path / "out.pdf"
+    nested_map = {
+        "full_name": {"field": "Antragsteller_Name", "kind": "text"},
+        "blocked_account_ok": {"field": "Finanzierung_Vorhanden", "kind": "text"},
+        "study_change_flag": None,
+    }
+    fill_pdf(
+        {"full_name": "Ayse Yilmaz", "blocked_account_ok": True, "study_change_flag": True},
+        nested_map,
+        template,
+        str(out),
+    )
+    values = field_values(str(out))
+    assert values["Antragsteller_Name"] == "Ayse Yilmaz"
+    assert values["Finanzierung_Vorhanden"] == "Yes"
+
+
 def test_output_file_is_valid_pdf(template, tmp_path):
     out = tmp_path / "out.pdf"
     result = fill_pdf({"full_name": "Ayse Yilmaz"}, FIELD_MAP, template, str(out))
