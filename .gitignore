@@ -10,9 +10,12 @@ env/
 
 # Node
 node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
 
-# Integration runtime artifacts (generated at runtime)
-integration/generated/
+# Runtime template created when the placeholder is missing
 integration/templates/placeholder.pdf
 
 # Environment / secrets
