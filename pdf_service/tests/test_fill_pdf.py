@@ -1,9 +1,10 @@
+import io
 from pathlib import Path
 
 import pytest
 from pypdf import PdfReader
 
-from pdf_service.fill_pdf import FIELD_MAP, fill_pdf, make_template
+from pdf_service.fill_pdf import FIELD_MAP, fill_pdf, make_template, render_pdf
 
 EXPECTED_FIELDS = [
     "Antragsteller_Name",
@@ -82,3 +83,10 @@ def test_output_file_is_valid_pdf(template, tmp_path):
     result = fill_pdf({"full_name": "Ayse Yilmaz"}, FIELD_MAP, template, str(out))
     assert result == str(out)
     assert Path(result).read_bytes().startswith(b"%PDF")
+
+
+def test_render_pdf_returns_filled_pdf_bytes(template):
+    data = render_pdf({"full_name": "Ayse Yilmaz"}, FIELD_MAP, template)
+    assert data.startswith(b"%PDF")
+    fields = PdfReader(io.BytesIO(data)).get_fields() or {}
+    assert fields["Antragsteller_Name"]["/V"] == "Ayse Yilmaz"

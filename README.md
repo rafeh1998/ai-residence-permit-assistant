@@ -2,16 +2,17 @@
 
 End-to-end prototype for a Darmstadt residence permit extension assistant.
 
-Scope: single city (Darmstadt), deterministic flow (no AI), PDF output, dummy confidence warning. A student answers four questions one at a time, sees a warning banner when their case needs advisor review, and downloads a filled PDF.
+Scope: single city (Darmstadt), deterministic flow (no AI), PDF output, dummy confidence warning. The current runtime still asks the four legacy questions, but it now runs on the shared architecture that the full Darmstadt stories extend: one React/TypeScript app, one typed FastAPI app, and stateless domain modules.
 
 ## Repository layout
 
 ```
-backend/      FastAPI step engine: fixed 4-question order + dummy confidence warning
-frontend/     Vanilla HTML/JS guided Q&A UI, warning banner, presets, session reset
+backend/      Pure domain modules: spec loading, validation, flow, review placeholder
+frontend/     React + TypeScript + Vite app, typed API client, component tests, Playwright smoke
 pdf_service/  PDF form filler (pypdf + reportlab) from answers JSON
 spec/         Questions, PDF field map, warning copy, clean/warning fixtures
-integration/  Single FastAPI app wiring UI + step engine + PDF (the runnable app)
+integration/  Single FastAPI app, typed API models, built-frontend serving
+scripts/      OpenAPI export used to generate the frontend contract
 ```
 
 ## Shared data contract
@@ -143,6 +144,41 @@ Single conditional questions:
 
 `confidence_warning` is `true` when `study_change_flag == true` OR `blocked_account_ok == false`. The warning never stops the flow.
 
+## Shared architecture baseline
+
+The baseline was introduced in merge order before the feature stories. Validation, full flow, official PDF, edit/resume, and review guidance extend these boundaries instead of creating new app patterns.
+
+**Runtime layers**
+
+- `backend/` contains pure domain code. It does not import FastAPI and does not read HTTP requests.
+- `integration/api_models.py` is the Pydantic source of the request and response contract. `integration/api.py` maps HTTP actions to domain functions.
+- `pdf_service/` fills or renders PDF bytes. It does not own session or UI state.
+- `frontend/src/api/schema.d.ts` is generated from FastAPI's OpenAPI schema. Never edit it by hand.
+- `frontend/src/features/flow`, `summary`, `review`, and `draft`, plus shared components, are the feature boundaries for the next stories.
+
+**Typed stateless API**
+
+- `GET /api/bootstrap` — contract version and sample shortcuts
+- `POST /api/validate-answer` — validate one answer
+- `POST /api/flow` — typed `open`, `back`, `edit`, `accept`, or `accept_edit` action; returns the next question or the summary plus cleaned accepted answers
+- `POST /api/pdf` — validate and clean answers, then return the PDF directly
+
+The server keeps no session or draft and writes no generated PDF file. Requests carry the accepted answers. Dates are stored and sent as ISO values; German display formatting is a later feature.
+
+**Generated contract**
+
+```bash
+cd frontend
+npm run generate:api
+npm run check:api
+```
+
+`npm run check:api` regenerates the TypeScript contract and fails if the checked-in file differs. CI runs the same check, the frontend build and tests, all Python tests, and the Playwright smoke flow.
+
+**Merge order**
+
+Architecture baseline first, then validation, full flow, official PDF, edit/resume, and review guidance. Feature branches may start earlier against this contract, but they rebase before review and merge only when the story is complete.
+
 ## Spec files
 
 - `questions.json` — legacy 4 questions first, then the ordered contract-v2 applicant questions: 41 top-level leaf questions plus 14 groups (7 unconditional groups covering 24 leaves and 7 conditional groups covering 21 leaves; 86 v2 leaf questions, 88 leaves total), with repeated `text_list` and `record_list` groups and `show_if` conditions. The legacy `study_change_flag` and `blocked_account_ok` entries replace the duplicate v2 leaves.
@@ -179,61 +215,74 @@ Node dependencies for the frontend tests need no install step (built-in `node --
 
 ## Run the app
 
-From the repository root:
+Install frontend dependencies once:
 
 ```bash
-python -m uvicorn integration.main:app --reload --port 8000
+cd frontend
+npm ci
 ```
 
-Then open http://127.0.0.1:8000/ in a browser. The integrated app expects the sibling folders `backend/`, `frontend/`, `pdf_service/` and `spec/` from this repository.
+Development uses two processes. Start the API, then the Vite dev server. Vite proxies `/api` to FastAPI, so no CORS setup is needed.
 
-- `GET /` — guided Q&A UI
-- `GET /health` — `{"status":"ok"}`
-- `POST /next-step` — next question or completion + warning flag
-- `POST /generate-pdf` — generate a filled PDF, returns `download_url`
-- `GET /downloads/<file>` — download a generated PDF
+```bash
+# terminal 1, repository root
+python -m uvicorn integration.main:app --reload --port 8000
 
-Generated PDFs are written to `integration/generated/` as `<session>_<n>.pdf` (gitignored) and served at `/downloads/<filename>`. Runtime uses the legacy placeholder template `integration/templates/placeholder.pdf`, created by `make_template` on first PDF request (gitignored). The official Darmstadt form is tracked at `integration/templates/darmstadt.pdf` for contract validation only.
+# terminal 2
+cd frontend
+npm run dev
+```
+
+Open the Vite URL (normally http://127.0.0.1:5173/).
+
+For the production-style single-origin app, build the frontend first. FastAPI serves `frontend/dist` at the same address as the API:
+
+```bash
+cd frontend
+npm run build
+cd ..
+python -m uvicorn integration.main:app --port 8000
+```
+
+Open http://127.0.0.1:8000/. `GET /health` returns `{"status":"ok"}`.
 
 ## Demo
 
-On the start screen use the presets:
+The start screen loads sample shortcuts from the server:
 
-- **Clean Student** — Ada Lovelace, Darmstadt, no program change, blocked account ready; no warning, flow completes normally with a filled PDF.
-- **Program Change Warning** — Grace Hopper, Darmstadt, program changed (`study_change_flag = true`); amber warning banner shows and the flow continues with a filled PDF.
+- **Clean Student** — clean sample answers; no warning.
+- **Program Change Warning** — warning sample answers; the amber review banner shows and the flow still completes.
 
-`Reset session` (footer) and `Start over` (summary) buttons clear all answers and return to the start screen. No student data is kept after the session.
+`Reset session` (footer) and `Start over` (summary) clear the current answers and return to the start screen. The server keeps no session, draft, or generated PDF.
 
 ## Run the tests
 
+The Python integration test expects `frontend/dist`, so build the frontend before running the whole Python suite.
+
 ```bash
-# Backend step engine
-cd backend && python -m pytest -q && cd ..
+cd frontend
+npm ci
+npm test                 # Vitest + React Testing Library
+npm run build            # TypeScript check and Vite production build
+npm run check:api        # generated OpenAPI types are current
+npm run test:e2e         # builds, starts FastAPI, runs Playwright smoke
+cd ..
 
-# PDF form filler
-cd pdf_service && python -m pytest -q && cd ..
-
-# Domain spec validation
-cd spec && python -m pytest -q && cd ..
-
-# Integration (UI + engine + PDF)
-cd integration && python -m pytest -q && cd ..
-
-# Frontend mock API
-cd frontend && node --test && cd ..
+pytest -q                # backend domain, PDF, spec, and API/integration tests
 ```
 
-Expected: backend 11, pdf_service 7, spec 29, integration 10, frontend 6 — all passing.
+CI runs these checks on every pull request through `.github/workflows/ci.yml`.
 
 ## Runtime legacy subset (temporary)
 
 The runtime currently works with only the 4 legacy questions (`full_name`, `city`, `study_change_flag`, `blocked_account_ok`) and the 3 placeholder PDF fields (`Antragsteller_Name`, `Auslaenderbehoerde_Ort`, `Finanzierung_Vorhanden`). These are dummy compatibility entries at the start of `spec/questions.json` and `spec/field_maps/darmstadt.json`.
 
-After migrating to the full real Darmstadt PDF, these dummy fields and legacy questions will be omitted. The contract-v2 keys will then be used for the whole official form, and the runtime will use all remaining questions and fields from `spec/questions.json` and `spec/field_maps/darmstadt.json` instead. In particular, the placeholder mapping for `blocked_account_ok` will be replaced by its official field mapping (`lebensunterhalt_gesichert`).
+Child stories replace this legacy behavior in order: validation, full flow, official PDF, edit/resume, then review guidance. After the full-flow and official-PDF stories, the runtime will use all contract-v2 questions and every mapped official form field.
 
 ## Notes and limitations
 
 - `integration/templates/darmstadt.pdf` is the official Darmstadt form used to validate the v2 field map; its dotted AcroForm names and German checkbox/radio on-states differ from the legacy placeholder fields (`Antragsteller_Name`, `Auslaenderbehoerde_Ort`, `Finanzierung_Vorhanden`) used at runtime.
+- Runtime PDF filling uses the placeholder template at `integration/templates/placeholder.pdf`, created by `make_template` on first PDF request and gitignored. The PDF is returned directly; no generated file is kept.
 - `pdf_service.fill_pdf` supports the legacy flat map and nested `{field, kind}` entries used at runtime; full filling of all contract-v2 kinds is follow-up work.
 - The confidence warning is a dummy rule for the prototype, not a legal assessment.
-- The step engine is stateless: the frontend sends the answers collected so far on every call.
+- Browser draft saving, edit/back navigation, the full question flow, the official PDF, and real review guidance belong to the child stories. The baseline server is stateless: the frontend sends accepted answers on every call.
