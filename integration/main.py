@@ -9,7 +9,8 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -22,6 +23,7 @@ for path in (REPO_ROOT, BACKEND_DIR, REPO_ROOT):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+from integration.api import error_response, router as api_router  # noqa: E402
 from step_engine import next_step  # noqa: E402
 from pdf_service.fill_pdf import fill_pdf, make_template  # noqa: E402
 
@@ -31,6 +33,18 @@ FIELD_MAP_PATH = REPO_ROOT / "spec" / "field_maps" / "darmstadt.json"
 FRONTEND_DIR = REPO_ROOT / "frontend"
 
 app = FastAPI(title="AI Residence Permit Assistant (Integrated)")
+app.include_router(api_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_error(_request: Request, error: RequestValidationError):
+    field_errors: dict[str, list[str]] = {}
+    for item in error.errors():
+        location = [part for part in item["loc"] if part != "body"]
+        field = ".".join(str(part) for part in location) or "request"
+        field_errors.setdefault(field, []).append(item["msg"])
+    return error_response("Request validation failed.", 422, field_errors)
+
 
 _counter = itertools.count(1)
 _counter_lock = threading.Lock()

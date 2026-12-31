@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 from pathlib import Path
 from typing import Any
@@ -80,13 +81,12 @@ def _resolve_values(
     return values
 
 
-def fill_pdf(
+def render_pdf(
     answers: dict[str, Any],
     field_map: dict[str, Any],
     template_path: str,
-    out_path: str,
-) -> str:
-    """Write answers into the template's form fields and save to out_path."""
+) -> bytes:
+    """Return a filled PDF as bytes without writing a server-side copy."""
     values = _resolve_values(answers, field_map)
 
     writer = PdfWriter(clone_from=PdfReader(template_path))
@@ -94,10 +94,21 @@ def fill_pdf(
     for page in writer.pages:
         writer.update_page_form_field_values(page, values, auto_regenerate=True)
 
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
+def fill_pdf(
+    answers: dict[str, Any],
+    field_map: dict[str, Any],
+    template_path: str,
+    out_path: str,
+) -> str:
+    """Write answers into the template's form fields and save to out_path."""
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("wb") as handle:
-        writer.write(handle)
+    out.write_bytes(render_pdf(answers, field_map, template_path))
     return str(out)
 
 
