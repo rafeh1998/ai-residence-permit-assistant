@@ -98,7 +98,9 @@ export interface components {
             /** Question Id */
             question_id: string;
             /** Value */
-            value: string | boolean | string[] | Record<string, never>[];
+            value: string | boolean | string[] | {
+                [key: string]: unknown;
+            }[];
         };
         /** AcceptEditAction */
         AcceptEditAction: {
@@ -110,7 +112,9 @@ export interface components {
             /** Question Id */
             question_id: string;
             /** Value */
-            value: string | boolean | string[] | Record<string, never>[];
+            value: string | boolean | string[] | {
+                [key: string]: unknown;
+            }[];
         };
         /** BackAction */
         BackAction: {
@@ -130,7 +134,9 @@ export interface components {
             label: string;
             /** Answers */
             answers: {
-                [key: string]: string | boolean | string[] | Record<string, never>[];
+                [key: string]: string | boolean | string[] | {
+                    [key: string]: unknown;
+                }[];
             };
         };
         /** BootstrapResponse */
@@ -163,7 +169,9 @@ export interface components {
         FlowRequest: {
             /** Answers */
             answers?: {
-                [key: string]: string | boolean | string[] | Record<string, never>[];
+                [key: string]: string | boolean | string[] | {
+                    [key: string]: unknown;
+                }[];
             };
             /** Action */
             action: components["schemas"]["OpenAction"] | components["schemas"]["BackAction"] | components["schemas"]["EditAction"] | components["schemas"]["AcceptAction"] | components["schemas"]["AcceptEditAction"];
@@ -174,7 +182,9 @@ export interface components {
             screen: components["schemas"]["QuestionScreen"] | components["schemas"]["SummaryScreen"];
             /** Answers */
             answers: {
-                [key: string]: string | boolean | string[] | Record<string, never>[];
+                [key: string]: string | boolean | string[] | {
+                    [key: string]: unknown;
+                }[];
             };
         };
         /** HTTPValidationError */
@@ -194,7 +204,9 @@ export interface components {
         PdfRequest: {
             /** Answers */
             answers?: {
-                [key: string]: string | boolean | string[] | Record<string, never>[];
+                [key: string]: string | boolean | string[] | {
+                    [key: string]: unknown;
+                }[];
             };
         };
         /** ProgressView */
@@ -221,7 +233,9 @@ export interface components {
             mode: "normal" | "edit";
             progress: components["schemas"]["ProgressView"];
             /** Answer */
-            answer?: string | boolean | string[] | Record<string, never>[] | null;
+            answer?: string | boolean | string[] | {
+                [key: string]: unknown;
+            }[] | null;
             /** Warnings */
             warnings?: components["schemas"]["ReviewWarning"][];
         };
@@ -269,7 +283,9 @@ export interface components {
             /** Question Id */
             question_id: string;
             /** Value */
-            value: string | boolean | string[] | Record<string, never>[];
+            value: string | boolean | string[] | {
+                [key: string]: unknown;
+            }[];
         };
         /** ValidateAnswerResponse */
         ValidateAnswerResponse: {
@@ -286,6 +302,10 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
