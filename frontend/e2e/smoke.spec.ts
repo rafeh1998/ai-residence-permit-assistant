@@ -10,9 +10,12 @@ test("completes a sample flow and downloads the generated PDF", async ({ page })
 
   await page.getByLabel("Your answer").fill("Ada Lovelace");
   await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("heading", { name: "Which city are you applying in?" })).toBeVisible();
   await page.getByLabel("Your answer").fill("Darmstadt");
   await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("heading", { name: "Did you change your study program?" })).toBeVisible();
   await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Is your blocked account proof ready?" })).toBeVisible();
   await page.getByRole("button", { name: "Yes", exact: true }).click();
 
   await expect(page.getByRole("heading", { name: "Your summary" })).toBeVisible();
