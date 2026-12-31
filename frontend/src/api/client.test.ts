@@ -62,8 +62,14 @@ describe("createApiClient", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await createApiClient().downloadPdf({ full_name: "Ada" });
+    const text = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(result);
+    });
 
-    expect(await result.text()).toBe("pdf-data");
+    expect(text).toBe("pdf-data");
     expect(String(fetchMock.mock.calls[0][0])).toContain("/api/pdf");
   });
 });
