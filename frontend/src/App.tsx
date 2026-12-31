@@ -1,16 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-import {
-  ApiError,
-  type Answers,
-  type ApiClient,
-  type FlowResult,
-} from "./api/client";
-import type { components } from "./api/schema";
+import { ApiError, type Answers, type ApiClient } from "./api/client";
 import { Button } from "./components/Button";
 import { StartScreen } from "./components/StartScreen";
 import { QuestionScreen } from "./features/flow/QuestionScreen";
 import { SummaryScreen } from "./features/summary/SummaryScreen";
+import { AppStateProvider, useAppState } from "./state/AppStateContext";
 
 interface AppProps {
   api: ApiClient;
@@ -30,45 +25,46 @@ function errorMessage(error: unknown): string {
   return "Something went wrong. Please try again.";
 }
 
-export default function App({ api }: AppProps) {
-  const [presets, setPresets] = useState<
-    components["schemas"]["BootstrapPreset"][]
-  >([]);
-  const [screen, setScreen] = useState<FlowResult["screen"] | null>(null);
-  const [answers, setAnswers] = useState<Answers>({});
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [downloading, setDownloading] = useState(false);
+function AppContent({ api }: AppProps) {
+  const { state, dispatch } = useAppState();
+  const { presets, screen, answers, error, busy, downloading } = state;
 
   useEffect(() => {
     let active = true;
     api
       .bootstrap()
       .then((result) => {
-        if (active) setPresets(result.presets);
+        if (active) {
+          dispatch({ type: "set_presets", presets: result.presets });
+        }
       })
       .catch((caught) => {
-        if (active) setError(errorMessage(caught));
+        if (active) {
+          dispatch({ type: "set_error", message: errorMessage(caught) });
+        }
       });
     return () => {
       active = false;
     };
-  }, [api]);
+  }, [api, dispatch]);
 
   async function openFlow(initialAnswers: Answers) {
-    setBusy(true);
-    setError("");
+    dispatch({ type: "set_busy", value: true });
+    dispatch({ type: "set_error", message: "" });
     try {
       const result = await api.flow({
         answers: initialAnswers,
         action: { kind: "open" },
       });
-      setAnswers(result.answers);
-      setScreen(result.screen);
+      dispatch({
+        type: "show_flow",
+        screen: result.screen,
+        answers: result.answers,
+      });
     } catch (caught) {
-      setError(errorMessage(caught));
+      dispatch({ type: "set_error", message: errorMessage(caught) });
     } finally {
-      setBusy(false);
+      dispatch({ type: "set_busy", value: false });
     }
   }
 
@@ -82,13 +78,16 @@ export default function App({ api }: AppProps) {
 
   async function submitAnswer(value: Answers[string]) {
     if (!screen || screen.kind !== "question") return;
-    setBusy(true);
-    setError("");
+    dispatch({ type: "set_busy", value: true });
+    dispatch({ type: "set_error", message: "" });
     try {
       const question = screen.question;
       const validation = await api.validateAnswer(question.id, value);
       if (!validation.valid) {
-        setError(validation.errors.join(" "));
+        dispatch({
+          type: "set_error",
+          message: validation.errors.join(" "),
+        });
         return;
       }
       const result = await api.flow({
@@ -99,18 +98,21 @@ export default function App({ api }: AppProps) {
           value,
         },
       });
-      setAnswers(result.answers);
-      setScreen(result.screen);
+      dispatch({
+        type: "show_flow",
+        screen: result.screen,
+        answers: result.answers,
+      });
     } catch (caught) {
-      setError(errorMessage(caught));
+      dispatch({ type: "set_error", message: errorMessage(caught) });
     } finally {
-      setBusy(false);
+      dispatch({ type: "set_busy", value: false });
     }
   }
 
   async function download() {
-    setDownloading(true);
-    setError("");
+    dispatch({ type: "set_downloading", value: true });
+    dispatch({ type: "set_error", message: "" });
     try {
       const pdf = await api.downloadPdf(answers);
       const url = URL.createObjectURL(pdf);
@@ -120,16 +122,14 @@ export default function App({ api }: AppProps) {
       link.click();
       URL.revokeObjectURL(url);
     } catch (caught) {
-      setError(errorMessage(caught));
+      dispatch({ type: "set_error", message: errorMessage(caught) });
     } finally {
-      setDownloading(false);
+      dispatch({ type: "set_downloading", value: false });
     }
   }
 
   function reset() {
-    setScreen(null);
-    setAnswers({});
-    setError("");
+    dispatch({ type: "reset" });
   }
 
   return (
@@ -170,5 +170,13 @@ export default function App({ api }: AppProps) {
         </Button>
       </footer>
     </main>
+  );
+}
+
+export default function App({ api }: AppProps) {
+  return (
+    <AppStateProvider>
+      <AppContent api={api} />
+    </AppStateProvider>
   );
 }
