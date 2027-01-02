@@ -2,7 +2,7 @@
 
 End-to-end prototype for a Darmstadt residence permit extension assistant.
 
-Scope: single city (Darmstadt), deterministic flow (no AI), PDF output, dummy confidence warning. The current runtime still asks the four legacy questions, but it now runs on the shared architecture that the full Darmstadt stories extend: one React/TypeScript app, one typed FastAPI app, and stateless domain modules.
+Scope: single city (Darmstadt), deterministic flow (no AI), PDF output, dummy confidence warning. The runtime asks the full real Darmstadt question set, with group sections, automatic visibility, and a grouped summary. It skips the two old demo questions (`full_name`, `city`) and keeps the two warning questions (`study_change_flag`, `blocked_account_ok`). The PDF still uses the temporary placeholder layout until the official Darmstadt PDF story.
 
 ## Repository layout
 
@@ -17,7 +17,7 @@ scripts/      OpenAPI export used to generate the frontend contract
 
 ## Shared data contract
 
-Contract v2 is defined in `spec/questions.json` and `spec/field_maps/darmstadt.json`, and validated by `spec/tests/test_spec.py`. The legacy 4-question subset stays at the start of `spec/questions.json` and at the start of `spec/field_maps/darmstadt.json`; the current UI, step engine, and placeholder PDF filler consume only that legacy subset through the same map file.
+Contract v2 is defined in `spec/questions.json` and `spec/field_maps/darmstadt.json`, and validated by `spec/tests/test_spec.py`. The legacy 4-question entries stay at the start of both spec files for compatibility. The runtime uses every contract-v2 question except the two demo questions (`full_name`, `city`); it keeps `study_change_flag` and `blocked_account_ok` because they drive the warning rules.
 
 `spec/questions.json` starts with the 4 legacy questions and then holds the 86 ordered contract-v2 leaf questions, with groups for related and multi-field conditional sections. Repeated values use `text_list` and `record_list`, so the contract expands to every applicant-fillable field on pages 1-7 of the official Darmstadt form (179 PDF fields total): personal data, passport, family and children, previous addresses, purpose of stay, study/work, housing, financing, health insurance, legal declarations, requested validity, warning flags, and all document checklists/other-document lines. Each leaf question has:
 
@@ -30,6 +30,7 @@ Contract v2 is defined in `spec/questions.json` and `spec/field_maps/darmstadt.j
 - `min_items` (optional, for `text_list`): minimum number of entries
 - `item_fields` (for `record_list`): object of per-item fields, each using the same `text`, `date`, `boolean`, or `choice` schema
 - `show_if` (optional on single questions): visibility condition; `{ "question": "<earlier id>", "equals": <value> }` or `{ "question": "<earlier id>", "in": [<values>] }`
+- `section` (optional on single questions): title of the section shown above the question and used to group the summary
 
 A question group holds related questions (optionally sharing one visibility condition):
 
@@ -167,7 +168,7 @@ The server keeps no session or draft and writes no generated PDF file. Requests 
 
 **Validation**
 
-`backend/validation.py` owns every answer check. `POST /api/validate-answer` accepts all contract-v2 question ids. `POST /api/flow` checks only the answer just entered, and `POST /api/pdf` checks the complete answer set once before cleaning hidden answers and rendering. The same answer problem produces the same message in both places; messages include the question text. Validation covers required and optional text, real calendar dates in `YYYY-MM-DD`, booleans, offered single and multiple choices (no repeats), entry bounds for text and record lists, required record details, unexpected record details, missing answers for visible required questions, ignored answers for hidden questions, and unknown answer ids. The legacy 4-question runtime flow and placeholder PDF stay unchanged.
+`backend/validation.py` owns every answer check. `POST /api/validate-answer` accepts all contract-v2 question ids. `POST /api/flow` checks only the answer just entered, and `POST /api/pdf` checks the complete answer set once before cleaning hidden answers and rendering. The same answer problem produces the same message in both places; messages include the question text. Validation covers required and optional text, real calendar dates in `YYYY-MM-DD`, booleans, offered single and multiple choices (no repeats), entry bounds for text and record lists, required record details, unexpected record details, missing answers for visible required questions, ignored answers for hidden questions, and unknown answer ids. The runtime flow skips questions that do not apply, drops stale answers for hidden questions, shows progress by visible question number without a fixed total, and builds a summary grouped by section. Summary values use choice labels, `Yes`/`No`, `None` for empty optional lists, and German `DD.MM.YYYY` dates. The placeholder PDF keeps only details that fit the temporary layout.
 
 **Generated contract**
 
@@ -254,8 +255,8 @@ Open http://127.0.0.1:8000/. `GET /health` returns `{"status":"ok"}`.
 
 The start screen loads sample shortcuts from the server:
 
-- **Clean Student** — clean sample answers; no warning.
-- **Program Change Warning** — warning sample answers; the amber review banner shows and the flow still completes.
+- **Clean Student** — clean sample answers; no warning. Opens the grouped summary immediately.
+- **Program Change Warning** — warning sample answers; the amber review banner shows and the grouped summary opens immediately.
 
 `Reset session` (footer) and `Start over` (summary) clear the current answers and return to the start screen. The server keeps no session, draft, or generated PDF.
 
@@ -277,11 +278,11 @@ pytest -q                # backend domain, PDF, spec, and API/integration tests
 
 CI runs these checks on every pull request through `.github/workflows/ci.yml`.
 
-## Runtime legacy subset (temporary)
+## Runtime flow (temporary PDF layout)
 
-The runtime currently works with only the 4 legacy questions (`full_name`, `city`, `study_change_flag`, `blocked_account_ok`) and the 3 placeholder PDF fields (`Antragsteller_Name`, `Auslaenderbehoerde_Ort`, `Finanzierung_Vorhanden`). These are dummy compatibility entries at the start of `spec/questions.json` and `spec/field_maps/darmstadt.json`.
+The runtime uses the full contract-v2 question set except the demo questions `full_name` and `city`. The two warning questions `study_change_flag` and `blocked_account_ok` stay in the flow. Questions appear one per screen with their section title, progress shows the visible question number, and questions whose `show_if` condition is false are skipped. The summary is grouped by section and formats dates as `DD.MM.YYYY`.
 
-Child stories replace this legacy behavior in order: validation, full flow, official PDF, edit/resume, then review guidance. After the full-flow and official-PDF stories, the runtime will use all contract-v2 questions and every mapped official form field.
+The PDF still fills the temporary placeholder template (`Antragsteller_Name`, `Auslaenderbehoerde_Ort`, `Finanzierung_Vorhanden`) and only shows compatible details: the combined first and family name plus the blocked-account answer. The real Darmstadt PDF is the next story.
 
 ## Notes and limitations
 
@@ -289,4 +290,4 @@ Child stories replace this legacy behavior in order: validation, full flow, offi
 - Runtime PDF filling uses the placeholder template at `integration/templates/placeholder.pdf`, created by `make_template` on first PDF request and gitignored. The PDF is returned directly; no generated file is kept.
 - `pdf_service.fill_pdf` supports the legacy flat map and nested `{field, kind}` entries used at runtime; full filling of all contract-v2 kinds is follow-up work.
 - The confidence warning is a dummy rule for the prototype, not a legal assessment.
-- Browser draft saving, edit/back navigation, the full question flow, the official PDF, and real review guidance belong to the child stories. The baseline server is stateless: the frontend sends accepted answers on every call.
+- Browser draft saving, edit/back navigation, the official PDF, and real review guidance belong to later stories. The baseline server is stateless: the frontend sends accepted answers on every call. The guide has no back button yet.
