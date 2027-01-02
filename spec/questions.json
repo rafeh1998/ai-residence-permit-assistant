@@ -16,43 +16,50 @@
     "id": "study_change_flag",
     "text": "Did you change your study program?",
     "type": "boolean",
-    "required": true
+    "required": true,
+    "section": "Application details"
   },
   {
     "id": "blocked_account_ok",
     "text": "Is your blocked account proof ready?",
     "type": "boolean",
-    "required": true
+    "required": true,
+    "section": "Application details"
   },
   {
     "id": "family_name",
     "text": "What is your family name?",
     "type": "text",
-    "required": true
+    "required": true,
+    "section": "Personal details"
   },
   {
     "id": "first_name",
     "text": "What is your first name?",
     "type": "text",
-    "required": true
+    "required": true,
+    "section": "Personal details"
   },
   {
     "id": "birth_name",
     "text": "What is your birth name, if different?",
     "type": "text",
-    "required": false
+    "required": false,
+    "section": "Personal details"
   },
   {
     "id": "birth_date",
     "text": "What is your date of birth?",
     "type": "date",
-    "required": true
+    "required": true,
+    "section": "Personal details"
   },
   {
     "id": "birth_place",
     "text": "What is your place of birth?",
     "type": "text",
-    "required": true
+    "required": true,
+    "section": "Personal details"
   },
   {
     "id": "gender",
@@ -68,7 +75,8 @@
         "value": "weiblich",
         "label": "Female"
       }
-    ]
+    ],
+    "section": "Personal details"
   },
   {
     "id": "marital_status",
@@ -100,13 +108,15 @@
         "value": "verpartnert",
         "label": "Civil partner"
       }
-    ]
+    ],
+    "section": "Personal details"
   },
   {
     "id": "nationality",
     "text": "What is your nationality?",
     "type": "text",
-    "required": true
+    "required": true,
+    "section": "Personal details"
   },
   {
     "id": "passport_details",
@@ -176,19 +186,22 @@
     "id": "street_address",
     "text": "What is your current street and house number?",
     "type": "text",
-    "required": true
+    "required": true,
+    "section": "Contact details"
   },
   {
     "id": "postal_city",
     "text": "What is your current postal code and city?",
     "type": "text",
-    "required": true
+    "required": true,
+    "section": "Contact details"
   },
   {
     "id": "email",
     "text": "What is your email address?",
     "type": "text",
-    "required": true
+    "required": true,
+    "section": "Contact details"
   },
   {
     "id": "purpose_details",
@@ -301,7 +314,8 @@
     "id": "health_insurance_germany",
     "text": "Do you have German health insurance?",
     "type": "boolean",
-    "required": true
+    "required": true,
+    "section": "Health insurance"
   },
   {
     "id": "health_insurers",
@@ -312,7 +326,8 @@
     "show_if": {
       "question": "health_insurance_germany",
       "equals": true
-    }
+    },
+    "section": "Health insurance"
   },
   {
     "id": "livelihood_details",
@@ -340,7 +355,8 @@
     "id": "receives_benefits",
     "text": "Do you receive social benefits?",
     "type": "boolean",
-    "required": false
+    "required": false,
+    "section": "Social benefits"
   },
   {
     "id": "documents_ready",
@@ -392,43 +408,50 @@
         "value": "certificate_of_conduct",
         "label": "Certificate of conduct"
       }
-    ]
+    ],
+    "section": "Documents"
   },
   {
     "id": "eye_color",
     "text": "What is your eye color?",
     "type": "text",
-    "required": false
+    "required": false,
+    "section": "Personal details"
   },
   {
     "id": "height_cm",
     "text": "What is your height in cm?",
     "type": "text",
-    "required": false
+    "required": false,
+    "section": "Personal details"
   },
   {
     "id": "former_nationality",
     "text": "What was your former nationality, if any?",
     "type": "text",
-    "required": false
+    "required": false,
+    "section": "Personal details"
   },
   {
     "id": "residence_since_birth",
     "text": "Have you lived in Germany since birth?",
     "type": "boolean",
-    "required": false
+    "required": false,
+    "section": "Residence history"
   },
   {
     "id": "entered_with_visa",
     "text": "Did you enter Germany with a visa?",
     "type": "boolean",
-    "required": false
+    "required": false,
+    "section": "Residence history"
   },
   {
     "id": "entry_date",
     "text": "What was your entry date to Germany?",
     "type": "date",
-    "required": false
+    "required": false,
+    "section": "Residence history"
   },
   {
     "id": "residence_since_date",
@@ -438,19 +461,22 @@
     "show_if": {
       "question": "residence_since_birth",
       "equals": false
-    }
+    },
+    "section": "Residence history"
   },
   {
     "id": "existing_permit_authority",
     "text": "What authority issued your current residence permit? (e.g. Ausländerbehörde Darmstadt, Stadt Frankfurt)",
     "type": "text",
-    "required": false
+    "required": false,
+    "section": "Residence history"
   },
   {
     "id": "existing_permit_issue_date",
     "text": "What is the issue date of your current residence permit?",
     "type": "date",
-    "required": false
+    "required": false,
+    "section": "Residence history"
   },
   {
     "id": "mother_details",
@@ -547,7 +573,8 @@
         "type": "text",
         "required": false
       }
-    }
+    },
+    "section": "Children"
   },
   {
     "id": "partner_details",
@@ -644,7 +671,8 @@
     "id": "family_members_joining",
     "text": "Are any family members joining you?",
     "type": "boolean",
-    "required": false
+    "required": false,
+    "section": "Family members"
   },
   {
     "id": "joining_family_members",
@@ -655,13 +683,15 @@
     "show_if": {
       "question": "family_members_joining",
       "equals": true
-    }
+    },
+    "section": "Family members"
   },
   {
     "id": "has_previous_addresses",
     "text": "Have you lived at previous addresses in Germany?",
     "type": "boolean",
-    "required": false
+    "required": false,
+    "section": "Previous addresses"
   },
   {
     "id": "previous_addresses",
@@ -689,19 +719,22 @@
     "show_if": {
       "question": "has_previous_addresses",
       "equals": true
-    }
+    },
+    "section": "Previous addresses"
   },
   {
     "id": "return_authorization_valid_until",
     "text": "When does your return authorization expire?",
     "type": "date",
-    "required": false
+    "required": false,
+    "section": "Return authorization"
   },
   {
     "id": "return_authorization_country",
     "text": "Which country can you return to with your return authorization?",
     "type": "text",
-    "required": false
+    "required": false,
+    "section": "Return authorization"
   },
   {
     "id": "intended_address_details",
@@ -731,13 +764,15 @@
     "id": "integration_efforts",
     "text": "What integration efforts do you plan (e.g. courses)?",
     "type": "text",
-    "required": false
+    "required": false,
+    "section": "Integration"
   },
   {
     "id": "german_language_skills",
     "text": "Do you speak German?",
     "type": "boolean",
-    "required": false
+    "required": false,
+    "section": "Integration"
   },
   {
     "id": "german_language_details",
@@ -787,7 +822,8 @@
     "id": "criminal_record",
     "text": "Do you have any criminal convictions?",
     "type": "boolean",
-    "required": false
+    "required": false,
+    "section": "Criminal record"
   },
   {
     "id": "criminal_record_section",
@@ -859,32 +895,37 @@
     "text": "What are the details of any expulsion, deportation, or entry refusal?",
     "type": "text_list",
     "required": false,
-    "max_items": 9
+    "max_items": 9,
+    "section": "Declarations and documents"
   },
   {
     "id": "not_leader_of_organization",
     "text": "Do you confirm you have not used, called for, or threatened violence for political or religious goals?",
     "type": "boolean",
-    "required": false
+    "required": false,
+    "section": "Declarations and documents"
   },
   {
     "id": "not_member_of_organization",
     "text": "Do you confirm you have not endangered Germany's security, supported terrorism, or prepared violent subversion?",
     "type": "boolean",
-    "required": false
+    "required": false,
+    "section": "Declarations and documents"
   },
   {
     "id": "criminal_investigations",
     "text": "What are the details of any ongoing criminal investigations?",
     "type": "text_list",
     "required": false,
-    "max_items": 2
+    "max_items": 2,
+    "section": "Declarations and documents"
   },
   {
     "id": "other_documents",
     "text": "What other documents are being submitted?",
     "type": "text_list",
     "required": false,
-    "max_items": 5
+    "max_items": 5,
+    "section": "Declarations and documents"
   }
 ]
