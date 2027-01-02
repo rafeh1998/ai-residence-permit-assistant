@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +32,11 @@ class Question:
     type: str
     required: bool
     default: Any = None
+    choices: tuple[dict[str, str], ...] = ()
+    min_items: int = 0
+    max_items: int | None = None
+    item_fields: dict[str, "Question"] = field(default_factory=dict)
+    show_if: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -59,28 +64,45 @@ def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def load_runtime_contract() -> Contract:
-    """Return the legacy runtime view while all data still comes from spec/."""
-    raw_questions = _load_json(QUESTIONS_PATH)
-    active_ids = set(LEGACY_QUESTION_IDS)
-    raw_by_id = {
-        node["id"]: node
-        for node in raw_questions
-        if node.get("id") in active_ids
-    }
-
-    questions = tuple(
-        Question(
-            id=raw_by_id[question_id]["id"],
-            text=raw_by_id[question_id]["text"],
-            type=raw_by_id[question_id]["type"],
-            required=raw_by_id[question_id]["required"],
-            default=raw_by_id[question_id].get("default"),
-        )
-        for question_id in LEGACY_QUESTION_IDS
+def _build_question(
+    raw: dict[str, Any],
+    inherited_show_if: dict[str, Any] | None = None,
+    fallback_id: str = "",
+) -> Question:
+    show_if = raw.get("show_if")
+    if show_if is None:
+        show_if = inherited_show_if
+    return Question(
+        id=raw.get("id", fallback_id),
+        text=raw["text"],
+        type=raw["type"],
+        required=raw["required"],
+        default=raw.get("default"),
+        choices=tuple(raw.get("choices", ())),
+        min_items=raw.get("min_items", 0),
+        max_items=raw.get("max_items"),
+        item_fields={
+            field_id: _build_question(field_raw, fallback_id=field_id)
+            for field_id, field_raw in raw.get("item_fields", {}).items()
+        },
+        show_if=show_if,
     )
 
+
+def _flatten_questions(nodes: list[dict[str, Any]]) -> tuple[Question, ...]:
+    questions = []
+    for node in nodes:
+        if "questions" in node:
+            for child in node["questions"]:
+                questions.append(_build_question(child, node.get("show_if")))
+        else:
+            questions.append(_build_question(node))
+    return tuple(questions)
+
+
+def _load_contract(questions: tuple[Question, ...]) -> Contract:
     raw_field_map = _load_json(FIELD_MAP_PATH)
+    active_ids = {question.id for question in questions}
     field_map = {
         question.id: raw_field_map[question.id]
         for question in questions
@@ -92,9 +114,9 @@ def load_runtime_contract() -> Contract:
             id=preset_id,
             label=label,
             answers={
-                question_id: fixture[question_id]
-                for question_id in LEGACY_QUESTION_IDS
-                if question_id in fixture
+                question_id: value
+                for question_id, value in fixture.items()
+                if question_id in active_ids
             },
         )
         for preset_id, label, filename in _PRESET_FILES
@@ -111,3 +133,25 @@ def load_runtime_contract() -> Contract:
         field_map=field_map,
         presets=presets,
     )
+
+
+def load_contract() -> Contract:
+    """Return the full contract-v2 question set flattened in spec order."""
+    return _load_contract(_flatten_questions(_load_json(QUESTIONS_PATH)))
+
+
+def load_runtime_contract() -> Contract:
+    """Return the legacy runtime view while all data still comes from spec/."""
+    raw_questions = _load_json(QUESTIONS_PATH)
+    active_ids = set(LEGACY_QUESTION_IDS)
+    raw_by_id = {
+        node["id"]: node
+        for node in raw_questions
+        if node.get("id") in active_ids
+    }
+
+    questions = tuple(
+        _build_question(raw_by_id[question_id])
+        for question_id in LEGACY_QUESTION_IDS
+    )
+    return _load_contract(questions)
