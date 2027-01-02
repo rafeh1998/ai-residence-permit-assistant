@@ -165,6 +165,10 @@ The baseline was introduced in merge order before the feature stories. Validatio
 
 The server keeps no session or draft and writes no generated PDF file. Requests carry the accepted answers. Dates are stored and sent as ISO values; German display formatting is a later feature.
 
+**Validation**
+
+`backend/validation.py` owns every answer check. `POST /api/validate-answer` accepts all contract-v2 question ids. `POST /api/flow` checks only the answer just entered, and `POST /api/pdf` checks the complete answer set once before cleaning hidden answers and rendering. The same answer problem produces the same message in both places; messages include the question text. Validation covers required and optional text, real calendar dates in `YYYY-MM-DD`, booleans, offered single and multiple choices (no repeats), entry bounds for text and record lists, required record details, unexpected record details, missing answers for visible required questions, ignored answers for hidden questions, and unknown answer ids. The legacy 4-question runtime flow and placeholder PDF stay unchanged.
+
 **Generated contract**
 
 ```bash

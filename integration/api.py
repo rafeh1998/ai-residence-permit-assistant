@@ -16,7 +16,7 @@ from backend.flow import (
     open_flow,
     show_question_for_edit,
 )
-from backend.spec import load_runtime_contract
+from backend.spec import load_contract, load_runtime_contract
 from backend.validation import validate_answer, validate_answers
 from integration.api_models import (
     BootstrapPreset,
@@ -31,6 +31,7 @@ from integration.api_models import (
 from pdf_service.fill_pdf import make_template, render_pdf
 
 CONTRACT = load_runtime_contract()
+FULL_CONTRACT = load_contract()
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "placeholder.pdf"
 
 router = APIRouter(prefix="/api")
@@ -66,7 +67,7 @@ def bootstrap() -> BootstrapResponse:
 )
 def validate_one_answer(request: ValidateAnswerRequest):
     try:
-        question = CONTRACT.question(request.question_id)
+        question = FULL_CONTRACT.question(request.question_id)
     except KeyError:
         return error_response("Question not found.", 404)
     errors = validate_answer(question, request.value)
@@ -120,10 +121,10 @@ def flow(request: FlowRequest):
     },
 )
 def pdf(request: PdfRequest):
-    answers = clean_answers(CONTRACT, request.answers)
-    errors = validate_answers(CONTRACT, answers)
+    errors = validate_answers(CONTRACT, request.answers)
     if errors:
         return error_response("Answer validation failed.", 422, errors)
+    answers = clean_answers(CONTRACT, request.answers)
 
     if not TEMPLATE_PATH.exists():
         make_template(str(TEMPLATE_PATH))
