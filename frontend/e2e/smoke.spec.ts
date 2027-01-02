@@ -2,24 +2,15 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
-test("completes a sample flow and downloads the generated PDF", async ({ page }) => {
+test("completes the full sample flow and downloads the generated PDF", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Residence Permit Assistant" })).toBeVisible();
-  await page.getByRole("button", { name: "Start" }).click();
-
-  await page.getByLabel("Your answer").fill("Ada Lovelace");
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: "Which city are you applying in?" })).toBeVisible();
-  await page.getByLabel("Your answer").fill("Darmstadt");
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: "Did you change your study program?" })).toBeVisible();
-  await page.getByRole("button", { name: "Yes", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Is your blocked account proof ready?" })).toBeVisible();
-  await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await page.getByRole("button", { name: "Clean Student" }).click();
 
   await expect(page.getByRole("heading", { name: "Your summary" })).toBeVisible();
-  await expect(page.getByText("Your case needs advisor review.")).toBeVisible();
+  await expect(page.getByText("Personal details", { exact: true })).toBeVisible();
+  await expect(page.getByText("14.05.2001")).toBeVisible();
 
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PDF" }).click();
@@ -33,4 +24,13 @@ test("completes a sample flow and downloads the generated PDF", async ({ page })
 
   await page.getByRole("button", { name: "Reset session" }).click();
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+});
+
+test("keeps the advisor warning shortcut", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Program Change Warning" }).click();
+
+  await expect(page.getByRole("heading", { name: "Your summary" })).toBeVisible();
+  await expect(page.getByText("Your case needs advisor review.")).toBeVisible();
 });
