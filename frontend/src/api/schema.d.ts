@@ -215,8 +215,15 @@ export interface components {
             answered: number;
             /** Number */
             number: number;
-            /** Total */
-            total: number;
+            /** Section */
+            section: string;
+        };
+        /** QuestionChoice */
+        QuestionChoice: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
         };
         /** QuestionScreen */
         QuestionScreen: {
@@ -249,6 +256,23 @@ export interface components {
             type: string;
             /** Required */
             required: boolean;
+            /** Choices */
+            choices?: components["schemas"]["QuestionChoice"][];
+            /**
+             * Min Items
+             * @default 0
+             */
+            min_items: number;
+            /** Max Items */
+            max_items?: number | null;
+            /** Default */
+            default?: unknown;
+            /** Item Fields */
+            item_fields?: {
+                [key: string]: components["schemas"]["QuestionView"];
+            };
+            /** Section */
+            section: string;
         };
         /** ReviewWarning */
         ReviewWarning: {
@@ -273,10 +297,17 @@ export interface components {
              * @enum {string}
              */
             kind: "summary";
-            /** Items */
-            items: components["schemas"]["SummaryItem"][];
+            /** Sections */
+            sections: components["schemas"]["SummarySection"][];
             /** Warnings */
             warnings?: components["schemas"]["ReviewWarning"][];
+        };
+        /** SummarySection */
+        SummarySection: {
+            /** Title */
+            title: string;
+            /** Items */
+            items: components["schemas"]["SummaryItem"][];
         };
         /** ValidateAnswerRequest */
         ValidateAnswerRequest: {

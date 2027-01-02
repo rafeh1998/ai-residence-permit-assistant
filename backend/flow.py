@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from backend.review import legacy_review_warnings
@@ -35,7 +36,24 @@ def _question_payload(question: Question) -> dict[str, Any]:
         "text": question.text,
         "type": question.type,
         "required": question.required,
+        "choices": list(question.choices),
+        "min_items": question.min_items,
+        "max_items": question.max_items,
+        "default": question.default,
+        "item_fields": {
+            field_id: _question_payload(field_question)
+            for field_id, field_question in question.item_fields.items()
+        },
+        "section": question.section,
     }
+
+
+def _visible_questions(contract: Contract, answers: dict[str, Any]) -> list[Question]:
+    return [
+        question
+        for question in contract.questions
+        if is_visible(question, answers)
+    ]
 
 
 def _question_screen(
@@ -45,9 +63,10 @@ def _question_screen(
     mode: str,
     answer: Any = None,
 ) -> dict[str, Any]:
+    visible = _visible_questions(contract, answers)
     index = next(
         index
-        for index, candidate in enumerate(contract.questions)
+        for index, candidate in enumerate(visible)
         if candidate.id == question.id
     )
     return {
@@ -57,38 +76,92 @@ def _question_screen(
         "progress": {
             "answered": len(answers),
             "number": index + 1,
-            "total": len(contract.questions),
+            "section": question.section,
         },
         "answer": answer,
         "warnings": legacy_review_warnings(answers),
     }
 
 
+def _format_date(value: str) -> str:
+    try:
+        return date.fromisoformat(value).strftime("%d.%m.%Y")
+    except ValueError:
+        return value
+
+
+def _choice_label(question: Question, value: str) -> str:
+    for choice in question.choices:
+        if choice["value"] == value:
+            return choice["label"]
+    return value
+
+
+def _format_answer(question: Question, value: Any) -> str:
+    if question.type == "boolean":
+        return "Yes" if value else "No"
+    if question.type == "date":
+        return _format_date(value)
+    if question.type == "choice":
+        return _choice_label(question, value)
+    if question.type == "multichoice":
+        if not value:
+            return "None"
+        return ", ".join(_choice_label(question, item) for item in value)
+    if question.type == "text_list":
+        if not value:
+            return "None"
+        return ", ".join(value)
+    if question.type == "record_list":
+        if not value:
+            return "None"
+        entries = []
+        for entry in value:
+            details = []
+            for field_id, field_question in question.item_fields.items():
+                field_value = entry.get(field_id)
+                if field_value in (None, ""):
+                    continue
+                details.append(
+                    f"{field_question.text}: {_format_answer(field_question, field_value)}"
+                )
+            entries.append("; ".join(details))
+        return " | ".join(entries)
+    return str(value)
+
+
 def _summary_screen(contract: Contract, answers: dict[str, Any]) -> dict[str, Any]:
-    items = []
+    sections: list[dict[str, Any]] = []
+    by_title: dict[str, dict[str, Any]] = {}
     for question in contract.questions:
-        if question.id not in answers:
+        if question.id not in answers or not is_visible(question, answers):
             continue
-        value = answers[question.id]
-        if isinstance(value, bool):
-            value = "Yes" if value else "No"
-        items.append(
+        section = by_title.get(question.section)
+        if section is None:
+            section = {"title": question.section, "items": []}
+            by_title[question.section] = section
+            sections.append(section)
+        section["items"].append(
             {
                 "id": question.id,
                 "label": question.text,
-                "value": value,
+                "value": _format_answer(question, answers[question.id]),
             }
         )
     return {
         "kind": "summary",
-        "items": items,
+        "sections": sections,
         "warnings": legacy_review_warnings(answers),
     }
 
 
 def _next_question(contract: Contract, answers: dict[str, Any]) -> Question | None:
     return next(
-        (question for question in contract.questions if question.id not in answers),
+        (
+            question
+            for question in _visible_questions(contract, answers)
+            if question.id not in answers
+        ),
         None,
     )
 
@@ -139,12 +212,13 @@ def go_back(
 ) -> dict[str, Any]:
     current = _require_question(contract, current_question_id)
     cleaned = clean_answers(contract, answers)
+    visible = _visible_questions(contract, cleaned)
     index = next(
         index
-        for index, question in enumerate(contract.questions)
+        for index, question in enumerate(visible)
         if question.id == current.id
     )
-    previous = contract.questions[max(0, index - 1)]
+    previous = visible[max(0, index - 1)]
     return {
         "screen": _question_screen(
             contract,

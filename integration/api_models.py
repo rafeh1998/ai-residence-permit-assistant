@@ -77,17 +77,28 @@ class ReviewWarning(BaseModel):
     message: str
 
 
+class QuestionChoice(BaseModel):
+    value: str
+    label: str
+
+
 class QuestionView(BaseModel):
     id: str
     text: str
     type: str
     required: bool
+    choices: list[QuestionChoice] = Field(default_factory=list)
+    min_items: int = 0
+    max_items: int | None = None
+    default: Any = None
+    item_fields: dict[str, "QuestionView"] = Field(default_factory=dict)
+    section: str
 
 
 class ProgressView(BaseModel):
     answered: int
     number: int
-    total: int
+    section: str
 
 
 class QuestionScreen(BaseModel):
@@ -105,9 +116,14 @@ class SummaryItem(BaseModel):
     value: Any
 
 
+class SummarySection(BaseModel):
+    title: str
+    items: list[SummaryItem]
+
+
 class SummaryScreen(BaseModel):
     kind: Literal["summary"]
-    items: list[SummaryItem]
+    sections: list[SummarySection]
     warnings: list[ReviewWarning] = Field(default_factory=list)
 
 

@@ -23,14 +23,19 @@ export function SummaryScreen({
 
       <WarningList warnings={screen.warnings ?? []} />
 
-      <dl className="summary-list">
-        {screen.items.map((item) => (
-          <div className="summary-row" key={item.id}>
-            <dt>{item.label}</dt>
-            <dd>{String(item.value ?? "")}</dd>
-          </div>
-        ))}
-      </dl>
+      {screen.sections.map((section) => (
+        <section className="summary-section" key={section.title}>
+          <h3>{section.title}</h3>
+          <dl className="summary-list">
+            {section.items.map((item) => (
+              <div className="summary-row" key={item.id}>
+                <dt>{item.label}</dt>
+                <dd>{String(item.value ?? "")}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
 
       {error ? (
         <p className="error" role="alert">

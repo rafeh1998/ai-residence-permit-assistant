@@ -19,6 +19,10 @@ LEGACY_QUESTION_IDS = (
     "blocked_account_ok",
 )
 
+DEMO_QUESTION_IDS = ("full_name", "city")
+
+DEFAULT_SECTION = "Application details"
+
 _PRESET_FILES = (
     ("clean", "Clean Student", "test_clean.json"),
     ("warning", "Program Change Warning", "test_warning.json"),
@@ -37,6 +41,7 @@ class Question:
     max_items: int | None = None
     item_fields: dict[str, "Question"] = field(default_factory=dict)
     show_if: dict[str, Any] | None = None
+    section: str = DEFAULT_SECTION
 
 
 @dataclass(frozen=True)
@@ -68,6 +73,7 @@ def _build_question(
     raw: dict[str, Any],
     inherited_show_if: dict[str, Any] | None = None,
     fallback_id: str = "",
+    inherited_section: str = DEFAULT_SECTION,
 ) -> Question:
     show_if = raw.get("show_if")
     if show_if is None:
@@ -86,6 +92,7 @@ def _build_question(
             for field_id, field_raw in raw.get("item_fields", {}).items()
         },
         show_if=show_if,
+        section=raw.get("section") or inherited_section,
     )
 
 
@@ -93,8 +100,15 @@ def _flatten_questions(nodes: list[dict[str, Any]]) -> tuple[Question, ...]:
     questions = []
     for node in nodes:
         if "questions" in node:
+            title = node.get("title", DEFAULT_SECTION)
             for child in node["questions"]:
-                questions.append(_build_question(child, node.get("show_if")))
+                questions.append(
+                    _build_question(
+                        child,
+                        node.get("show_if"),
+                        inherited_section=title,
+                    )
+                )
         else:
             questions.append(_build_question(node))
     return tuple(questions)
@@ -141,17 +155,11 @@ def load_contract() -> Contract:
 
 
 def load_runtime_contract() -> Contract:
-    """Return the legacy runtime view while all data still comes from spec/."""
-    raw_questions = _load_json(QUESTIONS_PATH)
-    active_ids = set(LEGACY_QUESTION_IDS)
-    raw_by_id = {
-        node["id"]: node
-        for node in raw_questions
-        if node.get("id") in active_ids
-    }
-
+    """Return the full real question set without the two demo questions."""
+    contract = load_contract()
     questions = tuple(
-        _build_question(raw_by_id[question_id])
-        for question_id in LEGACY_QUESTION_IDS
+        question
+        for question in contract.questions
+        if question.id not in DEMO_QUESTION_IDS
     )
     return _load_contract(questions)

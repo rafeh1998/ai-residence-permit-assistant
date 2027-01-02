@@ -14,18 +14,29 @@ function question(
 ): QuestionScreen {
   return {
     kind: "question",
-    question: { id, text, type, required: true },
+    question: {
+      id,
+      text,
+      type,
+      required: true,
+      choices: [],
+      min_items: 0,
+      max_items: null,
+      default: null,
+      item_fields: {},
+      section: "Personal details",
+    },
     mode,
-    progress: { answered: 0, number: 1, total: 4 },
+    progress: { answered: 0, number: 1, section: "Personal details" },
     answer: null,
     warnings: [],
   };
 }
 
-function summary(items: SummaryScreen["items"] = []): SummaryScreen {
+function summary(items: SummaryScreen["sections"][number]["items"] = []): SummaryScreen {
   return {
     kind: "summary",
-    items,
+    sections: [{ title: "Application details", items }],
     warnings: [
       {
         id: "legacy_review",
@@ -58,20 +69,20 @@ describe("App", () => {
     const api = fakeApi({
       flow: vi
         .fn()
-        .mockResolvedValueOnce(flowResult(question("full_name", "What is your full name?")))
+        .mockResolvedValueOnce(flowResult(question("family_name", "What is your family name?")))
         .mockResolvedValueOnce(
           flowResult(
             question("study_change_flag", "Did you change your study program?", "boolean"),
-            { full_name: "Ada Lovelace" },
+            { family_name: "Yilmaz" },
           ),
         )
         .mockResolvedValueOnce(
           flowResult(
             summary([
-              { id: "full_name", label: "Full name", value: "Ada Lovelace" },
-              { id: "study_change_flag", label: "Study change", value: "Yes" },
+              { id: "family_name", label: "What is your family name?", value: "Yilmaz" },
+              { id: "study_change_flag", label: "Did you change your study program?", value: "Yes" },
             ]),
-            { full_name: "Ada Lovelace", study_change_flag: true },
+            { family_name: "Yilmaz", study_change_flag: true },
           ),
         ),
     });
@@ -79,20 +90,24 @@ describe("App", () => {
     render(<App api={api} />);
     await userEvent.click(await screen.findByRole("button", { name: "Start" }));
 
-    expect(await screen.findByText("What is your full name?")).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText("Your answer"), "Ada Lovelace");
+    expect(await screen.findByText("What is your family name?")).toBeInTheDocument();
+    expect(screen.getByText("Personal details")).toBeInTheDocument();
+    expect(screen.getByText("Question 1")).toBeInTheDocument();
+    expect(screen.queryByText(/of \d+/)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Your answer"), "Yilmaz");
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
 
     expect(await screen.findByText("Did you change your study program?")).toBeInTheDocument();
     expect(api.flow).toHaveBeenLastCalledWith({
       answers: {},
-      action: { kind: "accept", question_id: "full_name", value: "Ada Lovelace" },
+      action: { kind: "accept", question_id: "family_name", value: "Yilmaz" },
     });
 
     await userEvent.click(screen.getByRole("button", { name: "Yes" }));
 
     expect(await screen.findByText("Your summary")).toBeInTheDocument();
-    expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
+    expect(screen.getByText("Application details")).toBeInTheDocument();
+    expect(screen.getByText("Yilmaz")).toBeInTheDocument();
     expect(screen.getByText("Your case needs advisor review.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download PDF" })).toBeEnabled();
   });
@@ -103,12 +118,12 @@ describe("App", () => {
         valid: false,
         errors: ["Answer is required."],
       }),
-      flow: vi.fn().mockResolvedValue(flowResult(question("full_name", "What is your full name?"))),
+      flow: vi.fn().mockResolvedValue(flowResult(question("family_name", "What is your family name?"))),
     });
 
     render(<App api={api} />);
     await userEvent.click(await screen.findByRole("button", { name: "Start" }));
-    await screen.findByText("What is your full name?");
+    await screen.findByText("What is your family name?");
     vi.mocked(api.flow).mockClear();
 
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -125,13 +140,14 @@ describe("App", () => {
           {
             id: "clean",
             label: "Clean Student",
-            answers: { full_name: "Ada Lovelace" },
+            answers: { family_name: "Yilmaz", blocked_account_ok: true },
           },
         ],
       }),
       flow: vi.fn().mockResolvedValue(
-        flowResult(question("city", "Which city are you applying in?"), {
-          full_name: "Ada Lovelace",
+        flowResult(question("study_change_flag", "Did you change your study program?", "boolean"), {
+          family_name: "Yilmaz",
+          blocked_account_ok: true,
         }),
       ),
     });
@@ -139,36 +155,35 @@ describe("App", () => {
     render(<App api={api} />);
     await userEvent.click(await screen.findByRole("button", { name: "Clean Student" }));
 
-    expect(await screen.findByText("Which city are you applying in?")).toBeInTheDocument();
+    expect(await screen.findByText("Did you change your study program?")).toBeInTheDocument();
     expect(api.flow).toHaveBeenCalledWith({
-      answers: { full_name: "Ada Lovelace" },
+      answers: { family_name: "Yilmaz", blocked_account_ok: true },
       action: { kind: "open" },
     });
   });
 
   it("resets the session back to the start screen", async () => {
     const api = fakeApi({
-      flow: vi.fn().mockResolvedValue(flowResult(question("full_name", "What is your full name?"))),
+      flow: vi.fn().mockResolvedValue(flowResult(question("family_name", "What is your family name?"))),
     });
 
     render(<App api={api} />);
     await userEvent.click(await screen.findByRole("button", { name: "Start" }));
-    await screen.findByText("What is your full name?");
+    await screen.findByText("What is your family name?");
 
     await userEvent.click(screen.getByRole("button", { name: "Reset session" }));
 
     expect(await screen.findByRole("button", { name: "Start" })).toBeInTheDocument();
-    expect(screen.queryByText("What is your full name?")).not.toBeInTheDocument();
+    expect(screen.queryByText("What is your family name?")).not.toBeInTheDocument();
   });
 
   it("downloads the generated PDF directly without a server download link", async () => {
     const pdf = new Blob(["pdf-data"], { type: "application/pdf" });
     const api = fakeApi({
       flow: vi.fn().mockResolvedValue(
-        flowResult(
-          summary([{ id: "full_name", label: "Full name", value: "Ada Lovelace" }]),
-          { full_name: "Ada Lovelace" },
-        ),
+        flowResult(summary([{ id: "family_name", label: "Family name", value: "Yilmaz" }]), {
+          family_name: "Yilmaz",
+        }),
       ),
       downloadPdf: vi.fn().mockResolvedValue(pdf),
     });
@@ -184,7 +199,7 @@ describe("App", () => {
     await userEvent.click(screen.getByRole("button", { name: "Download PDF" }));
 
     await waitFor(() => {
-      expect(api.downloadPdf).toHaveBeenCalledWith({ full_name: "Ada Lovelace" });
+      expect(api.downloadPdf).toHaveBeenCalledWith({ family_name: "Yilmaz" });
       expect(click).toHaveBeenCalled();
     });
   });
