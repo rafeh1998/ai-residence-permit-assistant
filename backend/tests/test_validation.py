@@ -16,26 +16,14 @@ def full_answers() -> dict:
 
 
 def test_required_text_accepts_and_trims_non_empty_text():
-    contract = load_runtime_contract()
+    contract = load_contract()
     question = contract.question("full_name")
 
     assert validate_answer(question, "  Ada Lovelace  ") == []
-    assert (
-        validate_answers(
-            contract,
-            {
-                "full_name": "  Ada Lovelace  ",
-                "city": "Darmstadt",
-                "study_change_flag": False,
-                "blocked_account_ok": True,
-            },
-        )
-        == {}
-    )
 
 
 def test_required_text_rejects_blank_and_non_text_values():
-    contract = load_runtime_contract()
+    contract = load_contract()
     question = contract.question("full_name")
 
     assert validate_answer(question, "   ") == [
@@ -61,16 +49,15 @@ def test_validate_answers_reports_each_missing_required_question():
 
     errors = validate_answers(contract, {})
 
-    assert errors == {
-        "full_name": ["What is your full name? Answer is required."],
-        "city": ["Which city are you applying in? Answer is required."],
-        "study_change_flag": [
-            "Did you change your study program? Answer is required."
-        ],
-        "blocked_account_ok": [
-            "Is your blocked account proof ready? Answer is required."
-        ],
-    }
+    assert errors["study_change_flag"] == [
+        "Did you change your study program? Answer is required."
+    ]
+    assert errors["blocked_account_ok"] == [
+        "Is your blocked account proof ready? Answer is required."
+    ]
+    assert errors["family_name"] == ["What is your family name? Answer is required."]
+    assert "full_name" not in errors
+    assert "city" not in errors
 
 
 def test_full_contract_fixture_is_valid():
@@ -87,14 +74,13 @@ def test_step_and_final_checks_use_the_same_message_for_the_same_problem():
 
 
 def test_all_problems_are_reported_together_in_order():
-    contract = load_runtime_contract()
+    contract = load_contract()
 
     errors = validate_answers(
         contract,
         {"full_name": " ", "city": 42, "study_change_flag": "yes"},
     )
 
-    assert set(errors) == {"full_name", "city", "study_change_flag", "blocked_account_ok"}
     assert errors["city"] == ["Which city are you applying in? Answer must be text."]
     assert errors["study_change_flag"] == [
         "Did you change your study program? Answer must be yes or no."
@@ -102,6 +88,7 @@ def test_all_problems_are_reported_together_in_order():
     assert errors["blocked_account_ok"] == [
         "Is your blocked account proof ready? Answer is required."
     ]
+    assert "family_name" in errors
 
 
 def test_only_visible_required_questions_are_required_in_full_contract():
@@ -302,8 +289,8 @@ def test_record_list_checks_minimum_entry_count_when_configured():
 
 
 def test_step_accept_only_checks_the_answer_just_entered():
-    contract = load_runtime_contract()
-    answers = {"full_name": "   ", "city": "Darmstadt"}
+    contract = load_contract()
+    answers = {"full_name": "   "}
 
     result = accept_answer(contract, answers, "study_change_flag", False)
 

@@ -16,7 +16,7 @@ from backend.flow import (
     open_flow,
     show_question_for_edit,
 )
-from backend.spec import load_contract, load_runtime_contract
+from backend.spec import DEMO_QUESTION_IDS, load_contract, load_runtime_contract
 from backend.validation import validate_answer, validate_answers
 from integration.api_models import (
     BootstrapPreset,
@@ -121,14 +121,24 @@ def flow(request: FlowRequest):
     },
 )
 def pdf(request: PdfRequest):
-    errors = validate_answers(CONTRACT, request.answers)
+    submitted = {
+        question_id: value
+        for question_id, value in request.answers.items()
+        if question_id not in DEMO_QUESTION_IDS
+    }
+    errors = validate_answers(CONTRACT, submitted)
     if errors:
         return error_response("Answer validation failed.", 422, errors)
-    answers = clean_answers(CONTRACT, request.answers)
+    answers = clean_answers(CONTRACT, submitted)
+    # The temporary placeholder form only has a single name field.
+    name = " ".join(
+        part for part in (answers.get("first_name"), answers.get("family_name")) if part
+    )
+    pdf_answers = {**answers, "full_name": name}
 
     if not TEMPLATE_PATH.exists():
         make_template(str(TEMPLATE_PATH))
-    data = render_pdf(answers, CONTRACT.field_map, str(TEMPLATE_PATH))
+    data = render_pdf(pdf_answers, FULL_CONTRACT.field_map, str(TEMPLATE_PATH))
     return Response(
         content=data,
         media_type="application/pdf",

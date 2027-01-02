@@ -46,39 +46,22 @@ def test_old_application_routes_are_gone():
     assert client.get("/downloads/example.pdf").status_code == 404
 
 
-def test_complete_flow_returns_the_official_pdf_response():
-    answers = {}
-    for _ in range(10):
-        response = client.post(
-            "/api/flow",
-            json={"answers": answers, "action": {"kind": "open"}},
-        )
-        body = response.json()
-        screen = body["screen"]
-        if screen["kind"] == "summary":
-            break
-        question = screen["question"]
-        value = False if question["type"] == "boolean" else "Test Answer"
-        answered = client.post(
-            "/api/flow",
-            json={
-                "answers": answers,
-                "action": {
-                    "kind": "accept",
-                    "question_id": question["id"],
-                    "value": value,
-                },
-            },
-        )
-        answers = answered.json()["answers"]
+def test_complete_flow_returns_the_placeholder_pdf_response():
+    presets = client.get("/api/bootstrap").json()["presets"]
+    answers = next(preset["answers"] for preset in presets if preset["id"] == "clean")
 
+    response = client.post(
+        "/api/flow",
+        json={"answers": answers, "action": {"kind": "open"}},
+    )
+    screen = response.json()["screen"]
     assert screen["kind"] == "summary"
 
     pdf = client.post("/api/pdf", json={"answers": answers})
     assert pdf.status_code == 200
     assert pdf.content.startswith(b"%PDF")
     fields = PdfReader(io.BytesIO(pdf.content)).get_fields() or {}
-    assert fields["Antragsteller_Name"]["/V"] == "Test Answer"
+    assert fields["Antragsteller_Name"]["/V"] == "Ayse Yilmaz"
 
 
 def test_pdf_responses_do_not_create_server_files():

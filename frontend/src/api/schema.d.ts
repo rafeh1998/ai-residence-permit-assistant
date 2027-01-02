@@ -98,9 +98,7 @@ export interface components {
             /** Question Id */
             question_id: string;
             /** Value */
-            value: string | boolean | string[] | {
-                [key: string]: unknown;
-            }[];
+            value: string | boolean | string[] | Record<string, never>[];
         };
         /** AcceptEditAction */
         AcceptEditAction: {
@@ -112,9 +110,7 @@ export interface components {
             /** Question Id */
             question_id: string;
             /** Value */
-            value: string | boolean | string[] | {
-                [key: string]: unknown;
-            }[];
+            value: string | boolean | string[] | Record<string, never>[];
         };
         /** BackAction */
         BackAction: {
@@ -134,9 +130,7 @@ export interface components {
             label: string;
             /** Answers */
             answers: {
-                [key: string]: string | boolean | string[] | {
-                    [key: string]: unknown;
-                }[];
+                [key: string]: string | boolean | string[] | Record<string, never>[];
             };
         };
         /** BootstrapResponse */
@@ -169,9 +163,7 @@ export interface components {
         FlowRequest: {
             /** Answers */
             answers?: {
-                [key: string]: string | boolean | string[] | {
-                    [key: string]: unknown;
-                }[];
+                [key: string]: string | boolean | string[] | Record<string, never>[];
             };
             /** Action */
             action: components["schemas"]["OpenAction"] | components["schemas"]["BackAction"] | components["schemas"]["EditAction"] | components["schemas"]["AcceptAction"] | components["schemas"]["AcceptEditAction"];
@@ -182,9 +174,7 @@ export interface components {
             screen: components["schemas"]["QuestionScreen"] | components["schemas"]["SummaryScreen"];
             /** Answers */
             answers: {
-                [key: string]: string | boolean | string[] | {
-                    [key: string]: unknown;
-                }[];
+                [key: string]: string | boolean | string[] | Record<string, never>[];
             };
         };
         /** HTTPValidationError */
@@ -204,9 +194,7 @@ export interface components {
         PdfRequest: {
             /** Answers */
             answers?: {
-                [key: string]: string | boolean | string[] | {
-                    [key: string]: unknown;
-                }[];
+                [key: string]: string | boolean | string[] | Record<string, never>[];
             };
         };
         /** ProgressView */
@@ -215,8 +203,15 @@ export interface components {
             answered: number;
             /** Number */
             number: number;
-            /** Total */
-            total: number;
+            /** Section */
+            section: string;
+        };
+        /** QuestionChoice */
+        QuestionChoice: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
         };
         /** QuestionScreen */
         QuestionScreen: {
@@ -233,9 +228,7 @@ export interface components {
             mode: "normal" | "edit";
             progress: components["schemas"]["ProgressView"];
             /** Answer */
-            answer?: string | boolean | string[] | {
-                [key: string]: unknown;
-            }[] | null;
+            answer?: string | boolean | string[] | Record<string, never>[] | null;
             /** Warnings */
             warnings?: components["schemas"]["ReviewWarning"][];
         };
@@ -249,6 +242,23 @@ export interface components {
             type: string;
             /** Required */
             required: boolean;
+            /** Choices */
+            choices?: components["schemas"]["QuestionChoice"][];
+            /**
+             * Min Items
+             * @default 0
+             */
+            min_items: number;
+            /** Max Items */
+            max_items?: number | null;
+            /** Default */
+            default?: unknown;
+            /** Item Fields */
+            item_fields?: {
+                [key: string]: components["schemas"]["QuestionView"];
+            };
+            /** Section */
+            section: string;
         };
         /** ReviewWarning */
         ReviewWarning: {
@@ -273,19 +283,24 @@ export interface components {
              * @enum {string}
              */
             kind: "summary";
-            /** Items */
-            items: components["schemas"]["SummaryItem"][];
+            /** Sections */
+            sections: components["schemas"]["SummarySection"][];
             /** Warnings */
             warnings?: components["schemas"]["ReviewWarning"][];
+        };
+        /** SummarySection */
+        SummarySection: {
+            /** Title */
+            title: string;
+            /** Items */
+            items: components["schemas"]["SummaryItem"][];
         };
         /** ValidateAnswerRequest */
         ValidateAnswerRequest: {
             /** Question Id */
             question_id: string;
             /** Value */
-            value: string | boolean | string[] | {
-                [key: string]: unknown;
-            }[];
+            value: string | boolean | string[] | Record<string, never>[];
         };
         /** ValidateAnswerResponse */
         ValidateAnswerResponse: {
@@ -302,10 +317,6 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
         };
     };
     responses: never;
