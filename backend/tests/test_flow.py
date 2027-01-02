@@ -49,7 +49,9 @@ def test_accept_rejects_invalid_answer_with_field_error():
     with pytest.raises(FlowValidationError) as error:
         accept_answer(contract, {}, "full_name", "   ")
 
-    assert error.value.field_errors == {"full_name": ["Answer is required."]}
+    assert error.value.field_errors == {
+        "full_name": ["What is your full name? Answer is required."]
+    }
 
 
 def test_accept_rejects_unknown_question():

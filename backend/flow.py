@@ -6,7 +6,7 @@ from typing import Any
 
 from backend.review import legacy_review_warnings
 from backend.spec import Contract, Question
-from backend.validation import normalize_answer, validate_answer
+from backend.validation import is_visible, normalize_answer, validate_answer
 
 
 class QuestionNotFoundError(Exception):
@@ -25,7 +25,7 @@ def clean_answers(contract: Contract, answers: dict[str, Any]) -> dict[str, Any]
     return {
         question.id: answers[question.id]
         for question in contract.questions
-        if question.id in answers
+        if question.id in answers and is_visible(question, answers)
     }
 
 
